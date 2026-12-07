@@ -2,6 +2,7 @@ import { QUESTIONS_PER_ROUND } from "./config.js";
 import { createRound, filterByTopics, getTopics, isCorrect, countCorrect } from "./round.js";
 import { highlightCode } from "./highlight.js";
 import { renderSection } from "./guide.js";
+import { t, getLanguage, SUPPORTED } from "./i18n/index.js";
 
 /**
  * Finds an element by its id.
@@ -67,11 +68,11 @@ function buildOption(q, idx) {
     tag.className = "tag";
     if (isCorrect(q, idx)) {
       label.classList.add("correct");
-      tag.textContent = "Correct";
+      tag.textContent = t("tag.correct");
       label.append(tag);
     } else if (idx === state.selected) {
       label.classList.add("incorrect");
-      tag.textContent = "Your answer";
+      tag.textContent = t("tag.yourAnswer");
       label.append(tag);
     }
   }
@@ -106,8 +107,8 @@ export function renderQuestion() {
   const total = state.round.length;
   const last = state.index === total - 1;
 
-  $("q-progress").textContent = `Question ${state.index + 1} of ${total}`;
-  $("q-score").textContent = `Score: ${state.score}`;
+  $("q-progress").textContent = t("question.progress", { n: state.index + 1, total });
+  $("q-score").textContent = t("question.score", { score: state.score });
   $("q-bar").style.width = `${(state.index / total) * 100}%`;
   $("q-topic").textContent = q.topic;
   $("q-text").textContent = q.question;
@@ -118,7 +119,7 @@ export function renderQuestion() {
   $("q-feedback").hidden = !state.submitted;
   if (state.submitted) {
     const right = isCorrect(q, state.selected);
-    $("q-verdict").textContent = right ? "Correct!" : "Incorrect";
+    $("q-verdict").textContent = right ? t("question.correct") : t("question.incorrect");
     $("q-verdict").className = `verdict ${right ? "ok" : "bad"}`;
     $("q-explanation").textContent = q.explanation;
   }
@@ -127,7 +128,7 @@ export function renderQuestion() {
   $("btn-submit").disabled = state.selected === null;
   $("btn-guide").hidden = !state.submitted;
   $("btn-next").hidden = !state.submitted;
-  $("btn-next").textContent = last ? "See results" : "Next";
+  $("btn-next").textContent = last ? t("question.seeResults") : t("question.next");
 }
 
 /**
@@ -139,7 +140,7 @@ export function renderResults() {
   const score = countCorrect(state.round, state.selections);
   $("r-score").textContent = score;
   $("r-total").textContent = total;
-  $("r-note").textContent = score / total >= 0.8 ? "Great work!" : "Keep practicing.";
+  $("r-note").textContent = score / total >= 0.8 ? t("results.great") : t("results.keep");
 }
 
 /**
@@ -181,6 +182,18 @@ function buildTopicButton(topic) {
 }
 
 /**
+ * Marks the button of the active language as pressed and the others as not pressed.
+ * @returns {void}
+ */
+function renderLanguageSelector() {
+  for (const lang of SUPPORTED) {
+    const on = lang === getLanguage();
+    $(`lang-${lang}`).setAttribute("aria-pressed", String(on));
+    $(`lang-${lang}`).classList.toggle("selected", on);
+  }
+}
+
+/**
  * Draws the start screen: topic buttons, the number of questions a round will have, and the Start state.
  * @returns {void}
  */
@@ -189,6 +202,7 @@ function renderStart() {
   const pool = filterByTopics(bank, state.selectedTopics);
   $("start-count").textContent = Math.min(QUESTIONS_PER_ROUND, pool.length);
   $("btn-start").disabled = state.selectedTopics.size === 0;
+  renderLanguageSelector();
 }
 
 /**
@@ -369,14 +383,28 @@ export function showErrors(errors) {
 }
 
 /**
- * Stores the question bank and the guide index, connects the events once and shows the start screen.
+ * Replaces the question bank and the guide index, for example after a language change.
  * @param {Array<object>} questions - The validated question bank.
  * @param {Map<string, {title: string, chapterTitle: string, lines: Array<string>}>} guideIndex - The guide sections by id.
  * @returns {void}
  */
-export function initUI(questions, guideIndex) {
+export function setData(questions, guideIndex) {
   bank = questions;
   guide = guideIndex;
+}
+
+/**
+ * Stores the question bank and the guide index, connects the events once and shows the start screen.
+ * @param {Array<object>} questions - The validated question bank.
+ * @param {Map<string, {title: string, chapterTitle: string, lines: Array<string>}>} guideIndex - The guide sections by id.
+ * @param {(lang: string) => void} [onLanguageChange] - Called with the language code when a selector button is clicked.
+ * @returns {void}
+ */
+export function initUI(questions, guideIndex, onLanguageChange) {
+  setData(questions, guideIndex);
+  for (const lang of SUPPORTED) {
+    $(`lang-${lang}`).addEventListener("click", () => onLanguageChange?.(lang));
+  }
   $("btn-start").addEventListener("click", startRound);
   $("btn-again").addEventListener("click", showStart);
   $("btn-submit").addEventListener("click", submitAnswer);

@@ -58,7 +58,7 @@ describe('parseJson - invalid JSON', () => {
 
 describe('parseJson - bundled question bank', () => {
   it('parses the real questions.json and passes validateBank', () => {
-    const read = (name) => readFileSync(new URL(`./data/${name}`, import.meta.url), 'utf-8');
+    const read = (name) => readFileSync(new URL(`./data/en/${name}`, import.meta.url), 'utf-8');
     const guide = parseJson(read('guide.json'), 'guide.json');
     const result = parseJson(read('questions.json'), 'questions.json');
     expect(guide).not.toHaveProperty('errors');

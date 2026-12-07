@@ -87,6 +87,7 @@ button.secondary:hover { border-color: var(--accent); color: var(--accent); }
 button.secondary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Topic buttons */
+.lang-switch { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
 .topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
 .topic-btn {
   font: inherit;

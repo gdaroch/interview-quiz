@@ -263,7 +263,7 @@ describe('buildGuideIndex', () => {
 
 describe('bundled study guide', () => {
   it('parses the real guide.json and passes validateGuide', () => {
-    const text = readFileSync(new URL('./data/guide.json', import.meta.url), 'utf-8');
+    const text = readFileSync(new URL('./data/en/guide.json', import.meta.url), 'utf-8');
     const result = parseJson(text, 'guide.json');
     expect(result).not.toHaveProperty('errors');
     expect(validateGuide(result.data)).toEqual([]);
@@ -350,7 +350,7 @@ describe('renderSection', () => {
 });
 
 describe('renderSection - bundled study guide', () => {
-  const text = readFileSync(new URL('./data/guide.json', import.meta.url), 'utf-8');
+  const text = readFileSync(new URL('./data/en/guide.json', import.meta.url), 'utf-8');
   const { chapters } = JSON.parse(text);
   const sections = chapters.flatMap((c) => c.sections);
 

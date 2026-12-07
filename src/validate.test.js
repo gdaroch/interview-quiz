@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { validateBank } from './validate.js';
-import bundledQuestions from './data/questions.json';
-import bundledGuide from './data/guide.json';
+import bundledQuestions from './data/en/questions.json';
+import bundledGuide from './data/en/guide.json';
 import { buildGuideIndex } from './guide.js';
 
 const makeQuestion = (overrides = {}) => ({
