@@ -124,9 +124,13 @@ The results screen SHALL offer a way to play another round, which returns to the
 - **WHEN** the user starts a round from the start screen after Play again
 - **THEN** the round begins from its first question and the previous score does not carry over
 
-### Requirement: English interface
-All user-facing text of the game SHALL be in English.
+### Requirement: Interface in the active language
+All user-facing text of the game SHALL be in the active language, English or Spanish. This covers labels, messages and feedback of every screen, except the validation error screen, which stays in English.
 
 #### Scenario: Interface language
 - **WHEN** any screen of the game is displayed
-- **THEN** its labels, messages, and feedback are in English
+- **THEN** its labels, messages, and feedback are in the active language
+
+#### Scenario: Interface in Spanish
+- **WHEN** Spanish is the active language and the question screen is displayed
+- **THEN** the progress, score, buttons, verdict and tags are in Spanish
