@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Interview Quiz</title>
+  <title data-i18n="page.title">Interview Quiz</title>
 </head>
 <body>
 
@@ -11,11 +11,15 @@
 
     <!-- Start -->
     <section id="screen-start" class="card center">
-      <h1>Interview Quiz</h1>
-      <p class="muted">Test your programming concepts. Answer each question, then see the explanation.</p>
-      <div class="topics" id="start-topics" role="group" aria-label="Topics"></div>
-      <p><strong id="start-count">3</strong> questions per round.</p>
-      <button class="primary" id="btn-start">Start</button>
+      <div class="lang-switch" role="group" data-i18n-aria-label="language.label" aria-label="Language">
+        <button type="button" class="topic-btn" id="lang-en" lang="en" aria-pressed="true" data-i18n-aria-label="language.en" aria-label="English">EN</button>
+        <button type="button" class="topic-btn" id="lang-es" lang="es" aria-pressed="false" data-i18n-aria-label="language.es" aria-label="Spanish">ES</button>
+      </div>
+      <h1 data-i18n="start.title">Interview Quiz</h1>
+      <p class="muted" data-i18n="start.intro">Test your programming concepts. Answer each question, then see the explanation.</p>
+      <div class="topics" id="start-topics" role="group" data-i18n-aria-label="start.topics" aria-label="Topics"></div>
+      <p><strong id="start-count">3</strong> <span data-i18n="start.perRound">questions per round.</span></p>
+      <button class="primary" id="btn-start" data-i18n="start.start">Start</button>
     </section>
 
     <!-- Question + feedback share one screen, as in the flow -->
@@ -36,19 +40,19 @@
       </div>
 
       <div class="actions">
-        <button class="primary" id="btn-submit" disabled>Submit</button>
-        <button class="secondary" id="btn-guide" hidden>Full explanation</button>
-        <button class="primary" id="btn-next" hidden>Next</button>
+        <button class="primary" id="btn-submit" data-i18n="question.submit" disabled>Submit</button>
+        <button class="secondary" id="btn-guide" data-i18n="question.guide" hidden>Full explanation</button>
+        <button class="primary" id="btn-next" data-i18n="question.next" hidden>Next</button>
       </div>
     </section>
 
     <!-- Results -->
     <section id="screen-results" class="card center" hidden>
-      <h1>Round complete</h1>
-      <p class="muted">Your score</p>
+      <h1 data-i18n="results.title">Round complete</h1>
+      <p class="muted" data-i18n="results.yourScore">Your score</p>
       <div class="score"><span id="r-score">0</span> / <span id="r-total">0</span></div>
       <p class="muted" id="r-note"></p>
-      <button class="primary" id="btn-again">Play again</button>
+      <button class="primary" id="btn-again" data-i18n="results.again">Play again</button>
     </section>
 
     <!-- Validation error -->
@@ -64,12 +68,12 @@
   <!-- Study guide reader: a native modal dialog, closed by default -->
   <dialog id="guide-dialog" aria-labelledby="guide-title">
     <header class="guide-header">
-      <button class="secondary" type="button" id="guide-back">Back</button>
+      <button class="secondary" type="button" id="guide-back" data-i18n="guide.back">Back</button>
       <div class="guide-heading">
         <span id="guide-chapter" class="topic"></span>
         <h2 id="guide-title" tabindex="-1"></h2>
       </div>
-      <button class="secondary" type="button" id="guide-close">Close</button>
+      <button class="secondary" type="button" id="guide-close" data-i18n="guide.close">Close</button>
     </header>
     <div id="guide-body" class="guide-body"></div>
   </dialog>

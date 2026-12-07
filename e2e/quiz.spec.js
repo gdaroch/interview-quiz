@@ -195,3 +195,27 @@ test('opens the full explanation, follows a link, goes back and resumes the roun
   await expect(page.locator('#q-progress')).toHaveText(`Question ${next} of ${roundLength}`);
   await expect(page.locator('#btn-guide')).toBeHidden();
 });
+
+test('switches to Spanish on the start screen and keeps the choice after a reload', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Interview Quiz' })).toBeVisible();
+  await expect(page.locator('#lang-en')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.locator('#lang-es').click();
+
+  await expectSpanishStart(page);
+
+  // The choice is remembered
+  await page.reload();
+  await expectSpanishStart(page);
+});
+
+async function expectSpanishStart(page) {
+  await expect(page.getByRole('heading', { name: 'Quiz de entrevistas' })).toBeVisible();
+  await expect(page.locator('#btn-start')).toHaveText('Comenzar');
+  await expect(page.locator('#lang-es')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lang-en')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.locator('#start-topics').getByRole('button', { name: 'Seguridad', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#start-topics').getByRole('button', { name: 'Security', exact: true })).toHaveCount(0);
+}

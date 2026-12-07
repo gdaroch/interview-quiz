@@ -11,6 +11,7 @@ The bank has 415 questions across 12 topics: JavaScript, TypeScript, Node.js & H
 - Feedback with an explanation after each answer, and a final score.
 - A "Full explanation" button after answering that opens the study guide section of the question in a dialog, with links between sections, Back and Close, without losing the round progress.
 - Syntax highlighting for code snippets (JavaScript, TypeScript, CSS, HTML, SQL, YAML and Dockerfile).
+- English and Spanish interface, with a language selector on the start screen (see [Languages](#languages)).
 - Startup validation of the question bank and the study guide (structure, unique ids, broken links, and that every `guideId` exists), with an error screen that lists every problem.
 
 ## Live demo
@@ -35,7 +36,7 @@ The first time you run the e2e tests, install the browser with `npx playwright i
 
 ## Editing the question bank
 
-Questions live in `src/data/questions.json`, a JSON array of question objects. Example with two questions: a minimal one, and one with the optional `code` field. Both have the required `guideId`.
+Questions live in `src/data/<lang>/questions.json` (`en` and `es`), a JSON array of question objects. Example with two questions: a minimal one, and one with the optional `code` field. Both have the required `guideId`.
 
 ```json
 [
@@ -82,7 +83,7 @@ Fields of each question:
 | `options` | array of strings | yes | At least 2 entries; each one a non-empty string. |
 | `answer` | integer | yes | 0-based index of the correct option in the original `options` order (the game shuffles the options itself). |
 | `explanation` | string | yes | Shown after the player answers. |
-| `guideId` | string | yes | The `id` of a section of `src/data/guide.json`; it opens from the "Full explanation" button. |
+| `guideId` | string | yes | The `id` of a section of `src/data/<lang>/guide.json`; it opens from the "Full explanation" button. |
 | `code` | object | no | Code snippet shown with the question. |
 | `code.language` | string | if `code` is present | Non-empty. Highlighted languages: `javascript`, `typescript`, `css`, `html`, `sql`, `yaml`, `dockerfile`. Any other language is shown as plain text. |
 | `code.lines` | array of strings | if `code` is present | Non-empty; one string per line of code. |
@@ -91,7 +92,21 @@ The bank and the guide are validated at startup (`src/parse.js` checks that the 
 
 ### Study guide format
 
-The study guide lives in `src/data/guide.json`, an object with a `chapters` array. Each chapter has an `id`, a `title` and `sections`; each section has an `id` (unique in the whole guide), a `title` and `lines`, an array of Markdown lines. Link to another section with `[text](#section-id)`. The Markdown is rendered with `markdown-it` (raw HTML disabled) and code blocks are highlighted with `highlight.js`.
+The study guide lives in `src/data/<lang>/guide.json`, an object with a `chapters` array. Each chapter has an `id`, a `title` and `sections`; each section has an `id` (unique in the whole guide), a `title` and `lines`, an array of Markdown lines. Link to another section with `[text](#section-id)`. The Markdown is rendered with `markdown-it` (raw HTML disabled) and code blocks are highlighted with `highlight.js`.
+
+## Languages
+
+The game supports English (`en`) and Spanish (`es`). The selector (EN | ES) is only on the start screen; changing language redraws the start screen and selects all topics again.
+
+- The initial language is the saved choice (`localStorage`), else Spanish if the browser language starts with `es`, else English.
+- Study data is per language: `src/data/en/` and `src/data/es/`, each with `questions.json` and `guide.json`. Only the files of the active language are loaded. Validation error messages are always in English.
+- Interface texts live in `src/i18n/en.js` and `src/i18n/es.js` (same keys in both). Static HTML text uses `data-i18n="key"`; dynamic text uses `t(key, params)`.
+- The `topic` of each question is translated inside its language file (for example `Security` / `Seguridad`), and each guide chapter `title` equals the topic of its questions.
+- Until the content is translated, `src/data/es/` has the English questions and guide with only the topic names and chapter titles in Spanish.
+
+To add a language: create `src/data/<code>/questions.json` and `guide.json`, add `src/i18n/<code>.js` with the same keys as `en.js`, register it in `src/i18n/index.js` (`SUPPORTED` and the dictionaries) and add its button to the selector in `index.html`.
+
+To translate the content, follow [docs/translation-guide.md](docs/translation-guide.md).
 
 ## Round size
 
@@ -103,8 +118,8 @@ The study guide lives in `src/data/guide.json`, an object with a `chapters` arra
 src/
   config.js          # QUESTIONS_PER_ROUND
   data/
-    questions.json   # question bank
-    guide.json       # study guide material
+    en/, es/         # questions.json (question bank) and guide.json (study guide) per language
+  i18n/              # en.js and es.js dictionaries, index.js (t, language detection)
   parse.js           # JSON parsing of the data files
   validate.js        # bank validation
   guide.js           # guide validation, index and Markdown rendering (markdown-it)
@@ -114,5 +129,6 @@ src/
   main.js, style.css # app entry and styles
   *.test.js          # unit tests
 e2e/                 # Playwright tests
+docs/                # translation guide
 openspec/            # OpenSpec specs and archived changes (proposal, design, tasks)
 ```

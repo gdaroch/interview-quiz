@@ -51,11 +51,15 @@ For each question the system SHALL show the progress (current position and total
 - **THEN** its options may appear in different orders, and the correct option remains the one marked by the bank
 
 ### Requirement: Code snippet syntax coloring
-The system SHALL color the code snippet of a question when its `language` is one of the supported languages: JavaScript, TypeScript, CSS, HTML and SQL. A snippet in any other language SHALL be shown as plain text, without error.
+The system SHALL color the code snippet of a question when its `language` is one of the supported languages: JavaScript, TypeScript, CSS, HTML, SQL, YAML and Dockerfile. A snippet in any other language SHALL be shown as plain text, without error.
 
 #### Scenario: SQL snippet is colored
 - **WHEN** the current question has a `code` snippet with `language` set to `sql`
 - **THEN** the SQL keywords, strings, numbers and comments in the snippet are shown in distinct colors
+
+#### Scenario: YAML and Dockerfile snippets are colored
+- **WHEN** the current question has a `code` snippet with `language` set to `yaml` or `dockerfile`
+- **THEN** the keys, instructions, strings and comments of the snippet are shown in distinct colors
 
 #### Scenario: Unsupported language stays plain
 - **WHEN** the current question has a `code` snippet whose `language` is not supported
@@ -120,9 +124,13 @@ The results screen SHALL offer a way to play another round, which returns to the
 - **WHEN** the user starts a round from the start screen after Play again
 - **THEN** the round begins from its first question and the previous score does not carry over
 
-### Requirement: English interface
-All user-facing text of the game SHALL be in English.
+### Requirement: Interface in the active language
+All user-facing text of the game SHALL be in the active language, English or Spanish. This covers labels, messages and feedback of every screen, except the validation error screen, which stays in English.
 
 #### Scenario: Interface language
 - **WHEN** any screen of the game is displayed
-- **THEN** its labels, messages, and feedback are in English
+- **THEN** its labels, messages, and feedback are in the active language
+
+#### Scenario: Interface in Spanish
+- **WHEN** Spanish is the active language and the question screen is displayed
+- **THEN** the progress, score, buttons, verdict and tags are in Spanish

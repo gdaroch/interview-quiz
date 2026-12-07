@@ -8,7 +8,9 @@ import {
   closeGuide,
   renderGuide,
   renderQuestion,
+  renderResults,
 } from './ui.js';
+import { setLanguage } from './i18n/index.js';
 
 // Minimal fake DOM: the node environment has no document.
 // Elements are created on first lookup by id, so ui.js can touch any of them.
@@ -88,6 +90,8 @@ let doc;
 const $ = (id) => doc.getElementById(id);
 
 beforeEach(() => {
+  // The language is fixed here so the tests never depend on the machine.
+  setLanguage('en', null);
   doc = makeDocument();
   vi.stubGlobal('document', doc);
   initUI([], guideIndex());
@@ -261,5 +265,95 @@ describe('guide button in renderQuestion', () => {
     state.selected = 0;
     renderQuestion();
     expect($('btn-guide').hidden).toBe(false);
+  });
+});
+
+// Texts of the tags of the options of the rendered question, by option position.
+const tagsOf = () => $('q-options').children.map((label) => label.children.filter((c) => c.className === 'tag').map((c) => c.textContent));
+
+describe.each([
+  {
+    lang: 'en',
+    progress: 'Question 1 of 2',
+    score: 'Score: 1',
+    right: 'Correct!',
+    wrong: 'Incorrect',
+    next: 'Next',
+    results: 'See results',
+    correctTag: 'Correct',
+    yourTag: 'Your answer',
+    great: 'Great work!',
+    keep: 'Keep practicing.',
+  },
+  {
+    lang: 'es',
+    progress: 'Pregunta 1 de 2',
+    score: 'Puntaje: 1',
+    right: '¡Correcto!',
+    wrong: 'Incorrecto',
+    next: 'Siguiente',
+    results: 'Ver resultados',
+    correctTag: 'Correcta',
+    yourTag: 'Tu respuesta',
+    great: '¡Buen trabajo!',
+    keep: 'Sigue practicando.',
+  },
+])('interface in $lang', (texts) => {
+  beforeEach(() => {
+    setLanguage(texts.lang, null);
+    // The shared fixture has no "answer" field: the first option is the right one here.
+    state.round = [{ ...question(), answer: 0 }, { ...question(), answer: 0 }];
+  });
+
+  it('shows progress, score, verdict and the Next button', () => {
+    renderQuestion();
+    expect($('q-progress').textContent).toBe(texts.progress);
+    expect($('q-score').textContent).toBe(texts.score);
+    expect($('q-verdict').textContent).toBe(texts.right);
+    expect($('btn-next').textContent).toBe(texts.next);
+  });
+
+  it('shows the last-question button as See results', () => {
+    state.index = 1;
+    renderQuestion();
+    expect($('btn-next').textContent).toBe(texts.results);
+  });
+
+  it('shows the incorrect verdict and both tags', () => {
+    state.selected = 1;
+    renderQuestion();
+    expect($('q-verdict').textContent).toBe(texts.wrong);
+    expect(tagsOf()).toEqual([[texts.correctTag], [texts.yourTag]]);
+  });
+
+  it('shows only the Correct tag when the answer is right', () => {
+    renderQuestion();
+    expect(tagsOf()).toEqual([[texts.correctTag], []]);
+  });
+
+  it('shows the results note for a high and a low score', () => {
+    state.selections = [0, 0];
+    renderResults();
+    expect($('r-note').textContent).toBe(texts.great);
+    state.selections = [1, 1];
+    renderResults();
+    expect($('r-note').textContent).toBe(texts.keep);
+  });
+});
+
+describe('language selector', () => {
+  it('calls the callback with the code of the clicked language', () => {
+    const onChange = vi.fn();
+    initUI([], guideIndex(), onChange);
+    $('lang-es').dispatch('click');
+    $('lang-en').dispatch('click');
+    expect(onChange.mock.calls).toEqual([['es'], ['en']]);
+  });
+
+  it('marks only the active language as pressed on the start screen', () => {
+    setLanguage('es', null);
+    initUI([], guideIndex());
+    expect($('lang-es').setAttribute).toHaveBeenLastCalledWith('aria-pressed', 'true');
+    expect($('lang-en').setAttribute).toHaveBeenLastCalledWith('aria-pressed', 'false');
   });
 });
