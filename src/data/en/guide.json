@@ -554,7 +554,7 @@
             "",
             "`safeParse()` returns a result that you check with `if`; `parse()` throws an exception if the data is not valid.",
             "",
-            "That is why a [DTO](#arch-dto-mapping) defined only as a type is not enough: it validates nothing at runtime; the schema does. In NestJS the usual tool is `class-validator`, with the same idea.",
+            "That is why a [DTO](#arch-dto-mapping) defined only as a type is not enough: it validates nothing at runtime; the schema does. In NestJS the usual tool is [`class-validator`](#nest-controller-dto), with the same idea.",
             "",
             "**In an interview:** \"I keep one source of truth: the schema validates the request at runtime, and the TypeScript type is inferred from it.\""
           ]
@@ -1350,7 +1350,7 @@
             "const testService = new IssueService(fakeRepo); // Test",
             "```",
             "",
-            "In TypeScript, interfaces are erased at runtime, which is why NestJS uses tokens or classes to inject dependencies.",
+            "In TypeScript, interfaces are erased at runtime, which is why NestJS uses [tokens](#nest-tokens) or classes to inject dependencies.",
             "",
             "**In an interview:** \"DI helps me follow DIP, but they are different things: the principle is about the direction of dependencies; injection is about how they are delivered. You can do DI by hand, without a framework.\""
           ]
@@ -1374,7 +1374,7 @@
             "",
             "This way, the domain throws `ProjectArchivedError` without knowing what a 409 is. If the same rule runs from a worker, which does not use HTTP, the error still makes sense.",
             "",
-            "In NestJS this is done with an exception filter.",
+            "In NestJS this is done with an [exception filter](#nest-exception-filters).",
             "",
             "**In an interview:** \"I use explicit business errors and one central mapper to HTTP. I never put `res.status()` inside the domain.\""
           ]
@@ -1435,7 +1435,7 @@
             "",
             "- `orders` charges with `import { chargeOrder } from '../payments'`. It never imports `stripe.ts` or reads the `payments` tables.",
             "- If `payments` needs to scale on its own, it is extracted as a microservice: only what is behind `chargeOrder()` changes (for example, an HTTP request), and `orders` does not notice.",
-            "- In NestJS, each `Module` groups an area and exports only what is needed.",
+            "- In NestJS, each [`Module`](#nest-modules) groups an area and exports only what is needed.",
             "",
             "**In an interview:** \"The modular monolith is my starting point: a single deploy, with clear limits between modules that make it easier to extract a service later if needed.\""
           ]
@@ -1802,8 +1802,8 @@
           "title": "Creational patterns",
           "lines": [
             "- **Factory:** a function decides which class to create based on some data it receives, like the user's preference or an environment variable. Whoever uses it does not know the concrete classes, and adding an option only touches the factory.",
-            "- **Builder:** builds a complex object step by step, instead of a constructor with many parameters. Example: query builders, like `find(...).sort(...).limit(...)` in [MongoDB](#db-mongodb).",
-            "- **Singleton:** a single instance shared by the whole app, like the database pool. It is called an **anti-pattern** because it is global state and a hidden dependency: it does not appear in the constructor of the code that uses it. The alternative is to create a single instance and inject it, as frameworks like NestJS do.",
+            "- **Builder:** builds a complex object step by step, instead of a constructor with many parameters. Example: query builders, which chain methods (*method chaining*), like `find(...).sort(...).limit(...)` in [MongoDB](#db-mongodb).",
+            "- **Singleton:** a single instance shared by the whole app, like the database pool. It is called an **anti-pattern** because it is global state and a hidden dependency: it does not appear in the constructor of the code that uses it. The alternative is to create a single instance and inject it, as frameworks like [NestJS](#nest-modules) do.",
             "",
             "**Factory example:**",
             "",
@@ -2042,6 +2042,85 @@
             "",
             "**In an interview:** \"I query with filters and operators, I update with `$set` so I do not replace the whole document, and I create indexes based on the real queries, just like in SQL.\""
           ]
+        },
+        {
+          "id": "db-elasticsearch",
+          "title": "Elasticsearch: what it is and when to use it",
+          "lines": [
+            "**Elasticsearch** is a search engine: it stores JSON documents and finds the ones that contain certain words very fast, even among millions. It is queried over HTTP, with a REST API.",
+            "",
+            "- **Index:** the equivalent of a table; it stores documents of the same kind, like `products`.",
+            "- **Inverted index:** for each word, the list of documents that contain it, like the index at the end of a book. That way a search does not go through every document:",
+            "",
+            "```",
+            "\"shoe\" → doc 1, doc 4",
+            "\"red\"  → doc 4, doc 7",
+            "```",
+            "",
+            "When searching for \"red shoe\", doc 4 has both words, so it comes first: Elasticsearch sorts by **relevance** (*relevance score*).",
+            "",
+            "**When to use it:**",
+            "",
+            "- **Text search:** a product search box that tolerates typos.",
+            "- **Logs:** the **ELK** stack: Logstash receives and transforms the logs, Elasticsearch stores them, and **Kibana**, the web interface of Elasticsearch, lets you search and chart them from the browser.",
+            "",
+            "**It is not the main database:** data is copied from PostgreSQL, and a new document takes about 1 second to appear in searches (*near real-time*). If it is lost, it is rebuilt from the database.",
+            "",
+            "**In an interview:** \"I use Elasticsearch for text search and logs, not as the source of truth: the main database is still PostgreSQL, and I sync the data from there.\""
+          ]
+        },
+        {
+          "id": "db-elasticsearch-queries",
+          "title": "Elasticsearch: basic queries",
+          "lines": [
+            "Queries are written in JSON, with the Elasticsearch query language (*Query DSL*). In Node, with `client`, the client from the official library `@elastic/elasticsearch`:",
+            "",
+            "```js",
+            "await client.index({ index: 'products', document: { name: 'Red shoe', category: 'shoes', price: 30000 } });",
+            "",
+            "await client.search({",
+            "  index: 'products',",
+            "  query: {",
+            "    bool: {",
+            "      must: [{ match: { name: 'red shoe' } }],  // Searches words and sorts by relevance",
+            "      filter: [",
+            "        { term: { category: 'shoes' } },        // Exact value",
+            "        { range: { price: { lte: 50000 } } },   // Price less than or equal to 50,000",
+            "      ],",
+            "    },",
+            "  },",
+            "});",
+            "```",
+            "",
+            "- **`match` vs. `term`:** `match` searches words in text (ignores case and word order) and computes relevance; `term` searches an exact value, like a category or a status.",
+            "- **`bool`:** combines conditions. `must` must match and adds relevance; `filter` must match but does not compute relevance, so it is faster; `must_not` excludes.",
+            "",
+            "**In an interview:** \"I use `match` for text with relevance, and I put exact values and ranges in `filter`, which is faster because it does not compute relevance.\""
+          ]
+        },
+        {
+          "id": "db-elasticsearch-aggregations",
+          "title": "Elasticsearch: aggregations and Kibana",
+          "lines": [
+            "**Aggregations** are the equivalent of [`GROUP BY`](#db-sql-joins): they group the documents and compute something per group, like a count or an average.",
+            "",
+            "```js",
+            "// How many products there are per category",
+            "await client.search({",
+            "  index: 'products',",
+            "  size: 0, // Returns no documents, only the aggregation result",
+            "  aggs: { byCategory: { terms: { field: 'category' } } },",
+            "});",
+            "// → buckets: [{ key: 'shoes', doc_count: 12 }, { key: 't-shirts', doc_count: 8 }]",
+            "```",
+            "",
+            "- **`terms`:** groups by the values of a field; each group is a *bucket*.",
+            "- **`size: 0`:** without it, the response also brings documents that will not be used.",
+            "",
+            "**Kibana** is the web interface of Elasticsearch (see [what it is](#db-elasticsearch)): it shows the data in tables and charts, and its console (*Dev Tools*) accepts these same JSON queries, to try them by hand.",
+            "",
+            "**In an interview:** \"I use aggregations for summaries, like a count per category, with `size: 0` so no documents come back. I try the queries in the Kibana console before moving them to the code.\""
+          ]
         }
       ]
     },
@@ -2244,7 +2323,7 @@
             "",
             "The **test pyramid:** many unit tests, some integration tests and few E2E tests, because E2E tests are slow and brittle.",
             "",
-            "Common tools: **Jest** or **Vitest** run the tests; **Supertest** sends requests to the app without starting the server; **Testcontainers** starts a PostgreSQL database in Docker just for the test.",
+            "Common tools: **Jest** or **Vitest** run the tests; **Supertest** sends requests to the app without you having to start the server; **Testcontainers** starts a PostgreSQL database in Docker just for the test.",
             "",
             "**In an interview:** \"I use unit tests for business rules, integration tests against the real database and HTTP, and E2E tests only for the critical flows.\""
           ]
@@ -2292,7 +2371,7 @@
             "expect(mailer.sendEmail).toHaveBeenCalledTimes(1); // Checks that one email was sent",
             "```",
             "",
-            "The mock is passed in through the constructor, which is [Dependency Injection](#arch-di-dip). In NestJS, the double is injected with a token.",
+            "The mock is passed in through the constructor, which is [Dependency Injection](#arch-di-dip). In NestJS, the double is injected with a [token](#nest-unit-tests).",
             "",
             "**In an interview** (common question: mock vs. stub): \"A stub gives data so the code can move forward; a mock checks how it was called. I use mocks only when the call is the result, like sending an email: checking internal calls breaks the tests when I refactor.\""
           ]
@@ -2696,6 +2775,308 @@
       ]
     },
     {
+      "id": "nestjs",
+      "title": "NestJS",
+      "sections": [
+        {
+          "id": "nest-what",
+          "title": "What is NestJS?",
+          "lines": [
+            "**NestJS** is a Node.js framework with TypeScript that comes with a layered architecture already built in. Each class declares its role with a **decorator**, an annotation that starts with `@`:",
+            "",
+            "|Layer|In Nest|",
+            "|---|---|",
+            "|Controller|A class with `@Controller('orders')`|",
+            "|Service|A class with `@Injectable()`|",
+            "|Repository|A class with `@Injectable()` behind an interface (see [tokens](#nest-tokens))|",
+            "|Business area (e.g. orders)|A class with `@Module()` (see [modules](#nest-modules))|",
+            "",
+            "Classes with `@Injectable()` are called **providers**: Nest creates them and passes them through the constructor to whoever asks for them ([Dependency Injection](#arch-di-dip)).",
+            "",
+            "**In an interview:** \"Nest is the layered architecture with dependency injection I would build by hand, but the framework creates the instances and wires them together.\""
+          ]
+        },
+        {
+          "id": "nest-modules",
+          "title": "Modules",
+          "lines": [
+            "A **module** groups one business area and declares its pieces in four lists:",
+            "",
+            "```ts",
+            "@Module({",
+            "  imports: [PaymentsModule],       // Modules whose providers it uses",
+            "  controllers: [OrdersController], // Order endpoints",
+            "  providers: [OrdersService],      // Classes Nest creates in this module",
+            "  exports: [OrdersService],        // What other modules can use",
+            "})",
+            "export class OrdersModule {}",
+            "```",
+            "",
+            "- **One instance per provider** (*singleton*): Nest creates `OrdersService` once and shares it with everyone who asks for it.",
+            "- **Encapsulation:** a provider is only visible inside its module. For `OrdersService` to receive `PaymentsService`, `PaymentsModule` puts it in `exports` and `OrdersModule` imports `PaymentsModule`. It is the public interface of a [modular monolith](#arch-modular-monolith).",
+            "- **Root module:** `AppModule` imports all the modules, and `main.ts` creates the app from it.",
+            "",
+            "**In an interview:** \"Each module declares its pieces and exports only what others need. That way each business area has a public interface and the rest stays internal.\""
+          ]
+        },
+        {
+          "id": "nest-controller-dto",
+          "title": "Controller and validated DTO",
+          "lines": [
+            "The **controller** defines the endpoints with decorators. The **DTO** is a class that describes a valid body with decorators from `class-validator`, a validation library.",
+            "",
+            "```ts",
+            "// create-order.dto.ts",
+            "export class CreateOrderDto {",
+            "  @IsInt() @Min(1) amount: number; // Whole amount, greater than 0",
+            "}",
+            "",
+            "// orders.controller.ts",
+            "@Controller('orders')",
+            "export class OrdersController {",
+            "  constructor(private readonly orders: OrdersService) {} // Nest injects it",
+            "",
+            "  @Post() // POST /orders; responds 201 by default",
+            "  create(@Body() dto: CreateOrderDto) {",
+            "    return this.orders.create(dto); // Nest turns the result into JSON",
+            "  }",
+            "}",
+            "```",
+            "",
+            "**`ValidationPipe`** checks the body against the DTO before calling `create()`, and it is registered once for the whole app (see [e2e tests](#nest-e2e)). If the body breaks a rule, it responds `400`. With `whitelist: true` it drops the fields that are not in the DTO, so a client cannot send `status: 'paid'`.",
+            "",
+            "**In an interview:** \"The controller only translates HTTP: it receives the already validated body and delegates to the service. I use `whitelist` to drop fields I do not expect.\""
+          ]
+        },
+        {
+          "id": "nest-tokens",
+          "title": "Injection with tokens",
+          "lines": [
+            "For a service to depend on an interface (a *port*, see [Hexagonal](#arch-hexagonal)), Nest needs a **token**: an identifier used to ask for that dependency. It is needed because TypeScript interfaces disappear when compiling.",
+            "",
+            "```ts",
+            "// payment-gateway.ts: the port and its token (Symbol: a unique JavaScript value)",
+            "export interface PaymentGateway { charge(amount: number): Promise<void>; }",
+            "export const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');",
+            "",
+            "// payments.module.ts: which class Nest delivers for that token",
+            "providers: [{ provide: PAYMENT_GATEWAY, useClass: StripePaymentGateway }]",
+            "",
+            "// payments.service.ts: asks for the token, not for the concrete class",
+            "constructor(@Inject(PAYMENT_GATEWAY) private readonly gateway: PaymentGateway) {}",
+            "```",
+            "",
+            "To change the payment provider, only `useClass` changes in the module: the service is not touched. In tests, `useValue` delivers a fake object (see [unit tests](#nest-unit-tests)).",
+            "",
+            "**In an interview:** \"Since interfaces do not exist at runtime, I register the adapter with a token and the service asks for it with `@Inject`. That way I change the implementation only in the module.\""
+          ]
+        },
+        {
+          "id": "nest-lifecycle",
+          "title": "Request lifecycle",
+          "lines": [
+            "Around the controller method that handles the request (the *handler*), Nest runs pieces in a fixed order:",
+            "",
+            "|#|Piece|What for|Example|",
+            "|---|---|---|---|",
+            "|1|Middleware|General logic, before everything|Log every request|",
+            "|2|Guard|Decide if the request continues|Validate the JWT|",
+            "|3|Interceptor (before)|Code before the handler|Start a timer|",
+            "|4|Pipe|Validate and transform data|`ValidationPipe`|",
+            "|5|Handler|Call the service|Create the order|",
+            "|6|Interceptor (after)|Code after the handler|Log the duration|",
+            "|7|Exception filter|If any step threw an error, build the response|Domain error → `409`|",
+            "",
+            "**In an interview:** \"Nest processes the request in a fixed order: middleware, guards, interceptors, pipes and the handler. If any step throws an error, an exception filter builds the response.\""
+          ]
+        },
+        {
+          "id": "nest-where-validation",
+          "title": "Where each validation goes",
+          "lines": [
+            "Each piece of the [lifecycle](#nest-lifecycle) sees different information, and that decides what it can do:",
+            "",
+            "- **Authentication in a guard, not a middleware:** the middleware runs before Nest picks the handler, so it does not know which method will run and cannot read its decorators (e.g. one that marks a route as public).",
+            "- **Format in a pipe, not a guard:** the guard runs before the pipes and receives the body unvalidated.",
+            "- **Business rules in the service, not a pipe:** the pipe only sees the received data; it does not know whether the order is already paid.",
+            "",
+            "**In an interview:** \"Authentication goes in a guard, because it knows which handler will run; body format goes in a pipe; and business rules go in the service, which can query the database.\""
+          ]
+        },
+        {
+          "id": "nest-guards",
+          "title": "Guards",
+          "lines": [
+            "A **guard** is a class with a `canActivate()` method: if it returns `true`, the request continues; if it throws an exception, the request stops. It is used for authentication and authorization.",
+            "",
+            "```ts",
+            "@Injectable()",
+            "export class JwtAuthGuard implements CanActivate {",
+            "  constructor(private readonly jwt: JwtService) {} // From @nestjs/jwt",
+            "",
+            "  async canActivate(context: ExecutionContext): Promise<boolean> {",
+            "    const request = context.switchToHttp().getRequest(); // Express request",
+            "    const [type, token] = request.headers.authorization?.split(' ') ?? [];",
+            "    if (type !== 'Bearer' || !token) throw new UnauthorizedException(); // 401",
+            "",
+            "    try {",
+            "      const payload = await this.jwt.verifyAsync(token); // Signature and expiration",
+            "      request.user = { id: payload.sub }; // The controller reads the user from here",
+            "      return true;",
+            "    } catch {",
+            "      throw new UnauthorizedException(); // Invalid or expired token",
+            "    }",
+            "  }",
+            "}",
+            "```",
+            "",
+            "It is applied with `@UseGuards(JwtAuthGuard)` on a controller, or to the whole app (see [public routes](#nest-public-metadata)).",
+            "",
+            "**In an interview:** \"I validate the JWT in a guard and store the user in the request. That way the controller takes the `userId` from the token, not from the body, and nobody can pretend to be another user.\""
+          ]
+        },
+        {
+          "id": "nest-public-metadata",
+          "title": "Public routes with metadata",
+          "lines": [
+            "With the JWT guard applied to the whole app, routes like login must stay out. For that they are marked with **metadata**: data that a decorator attaches to the method and that the guard reads before validating the token.",
+            "",
+            "```ts",
+            "// public.decorator.ts: SetMetadata attaches isPublic = true",
+            "export const IS_PUBLIC_KEY = 'isPublic';",
+            "export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);",
+            "",
+            "// auth.controller.ts",
+            "@Public()",
+            "@Post('login')",
+            "login(@Body() dto: LoginDto) { /* ... */ }",
+            "",
+            "// At the start of canActivate() in JwtAuthGuard",
+            "const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [",
+            "  context.getHandler(), // Looks in the method first",
+            "  context.getClass(),   // and if it is not there, in the controller",
+            "]);",
+            "if (isPublic) return true;",
+            "```",
+            "",
+            "- **`Reflector`:** a Nest class that reads the metadata; the guard receives it through the constructor.",
+            "- **Global guard:** `{ provide: APP_GUARD, useClass: JwtAuthGuard }` in a module's providers applies it to every route.",
+            "",
+            "**In an interview:** \"I protect the whole app with a global guard and mark the exceptions with `@Public()`. That way a new route is protected by default, even if I forget a decorator.\""
+          ]
+        },
+        {
+          "id": "nest-interceptors",
+          "title": "Interceptors",
+          "lines": [
+            "An **interceptor** is a class that wraps the handler: it runs code before and after it, without changing it. It is the [Decorator pattern](#oop-structural). It is used to measure times, write logs or transform the response.",
+            "",
+            "```ts",
+            "@Injectable()",
+            "export class ResponseInterceptor implements NestInterceptor {",
+            "  intercept(context: ExecutionContext, next: CallHandler) {",
+            "    const start = Date.now();  // Before the handler",
+            "    return next.handle().pipe( // next.handle() runs the handler",
+            "      tap(body => console.log('Response:', body)), // Reads the response without changing it",
+            "      map(body => ({ data: body })),               // Replaces it: { data: ... }",
+            "      finalize(() => console.log(`${Date.now() - start} ms`)), // When done, with or without error",
+            "    );",
+            "  }",
+            "}",
+            "```",
+            "",
+            "`next.handle()` returns an **Observable** from RxJS, a data-stream library that is similar to a Promise. The operators inside `.pipe()` run in order on the response.",
+            "",
+            "**In an interview:** \"I use an interceptor for logic around the handler, because it knows which handler runs, and middleware for what must run on every request.\""
+          ]
+        },
+        {
+          "id": "nest-exception-filters",
+          "title": "Exception filters",
+          "lines": [
+            "An **exception filter** is a class that catches errors and builds the HTTP response. That way the service throws [domain errors](#arch-domain-errors), which know nothing about HTTP, and the filter translates them to a status code.",
+            "",
+            "```ts",
+            "// order-errors.ts (domain): own error, no HTTP",
+            "export class OrderAlreadyPaidError extends Error {}",
+            "",
+            "// order-error.filter.ts",
+            "@Catch(OrderAlreadyPaidError) // Only catches this error",
+            "export class OrderErrorFilter implements ExceptionFilter {",
+            "  catch(error: OrderAlreadyPaidError, host: ArgumentsHost) {",
+            "    const res = host.switchToHttp().getResponse(); // Express response",
+            "    res.status(409).json({ statusCode: 409, error: 'Conflict', message: error.message });",
+            "  }",
+            "}",
+            "```",
+            "",
+            "- **Registration:** `{ provide: APP_FILTER, useClass: OrderErrorFilter }` in a module's providers applies it to the whole app.",
+            "- **Uniform format:** the body has the same shape as Nest's own errors (e.g. a `400` from `ValidationPipe`), so the client handles every error the same way.",
+            "",
+            "**In an interview:** \"The service throws domain errors and an exception filter translates them to HTTP in one place, with the same format as Nest's errors.\""
+          ]
+        },
+        {
+          "id": "nest-unit-tests",
+          "title": "Unit tests",
+          "lines": [
+            "To test a service without a database, you build a test module with `Test.createTestingModule` and replace the real dependency with a [test double](#test-doubles), using the same token.",
+            "",
+            "```ts",
+            "const repo = { findById: vi.fn(), save: vi.fn() }; // Mock (Vitest)",
+            "let service: OrdersService;",
+            "",
+            "beforeEach(async () => {",
+            "  const moduleRef = await Test.createTestingModule({",
+            "    providers: [",
+            "      OrdersService,",
+            "      { provide: ORDER_REPOSITORY, useValue: repo }, // The mock instead of the adapter",
+            "    ],",
+            "  }).compile(); // Creates the instances, like when the app starts",
+            "  service = moduleRef.get(OrdersService); // It already received the mock",
+            "});",
+            "",
+            "it('does not cancel a paid order', async () => {",
+            "  repo.findById.mockResolvedValue({ id: '1', status: 'paid' }); // Fixed answer",
+            "  await expect(service.cancel('1')).rejects.toThrow(OrderAlreadyPaidError);",
+            "});",
+            "```",
+            "",
+            "**In an interview:** \"I build a test module with the same tokens as in production, but I deliver mocks with `useValue`. That way I test the service rules without a database or HTTP.\""
+          ]
+        },
+        {
+          "id": "nest-e2e",
+          "title": "E2E tests",
+          "lines": [
+            "An **e2e** test in Nest starts the whole app in memory and sends it real requests with Supertest (see [test types](#test-types)). It checks that guards, pipes and filters are wired correctly, something a unit test cannot see.",
+            "",
+            "```ts",
+            "let app: INestApplication;",
+            "",
+            "beforeAll(async () => {",
+            "  const moduleRef = await Test.createTestingModule({",
+            "    imports: [AppModule], // The whole app, with its real modules",
+            "  }).compile();",
+            "  app = moduleRef.createNestApplication(); // HTTP app, without calling listen()",
+            "  await app.init();",
+            "});",
+            "",
+            "afterAll(() => app.close());",
+            "",
+            "it('POST /orders without a token responds 401', () =>",
+            "  request(app.getHttpServer()) // request: Supertest function",
+            "    .post('/orders').send({ amount: 100 }).expect(401));",
+            "```",
+            "",
+            "**Watch out:** the test does not run `main.ts`. Whatever is registered there, like `app.useGlobalPipes(new ValidationPipe())`, does not apply in the test. That is why global pieces go in a module, with `APP_PIPE`, `APP_GUARD` or `APP_FILTER`.",
+            "",
+            "**In an interview:** \"With an e2e test I check the full flow: authentication, validation and errors. I register global pieces in a module so the test uses the same configuration as production.\""
+          ]
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "AI & Claude Code",
       "sections": [
@@ -2765,6 +3146,145 @@
             "**Example:** the agent adds `GET /users/:id`, it works and passes the tests, but any user can see another one by changing the ID (see [BOLA](#sec-bola)). Before approving, I review per-resource authorization, validation, negative tests and sensitive data in the response.",
             "",
             "**In an interview:** \"I treat generated code as a proposal: I review the diff, the requirements, the tests, security and dependencies. AI does not replace my responsibility.\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aws",
+      "title": "AWS",
+      "sections": [
+        {
+          "id": "aws-regions-iam",
+          "title": "Regions and IAM",
+          "lines": [
+            "**AWS** (*Amazon Web Services*) is Amazon's cloud: services to run apps and store data, paid by use. Two base concepts:",
+            "",
+            "- **Region:** a geographic area, like `sa-east-1` (São Paulo). Each one has several **availability zones**: separate data centers. If the app runs in two zones, the failure of one data center does not take it down.",
+            "- **IAM** (*Identity and Access Management*): defines who can do what. A **policy** is a JSON document with permissions. A **role** is a set of policies assigned to a service, like a Lambda, instead of to a person: AWS gives it temporary credentials, with no keys stored in the code.",
+            "",
+            "```json",
+            "{ \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::invoices/*\" }",
+            "```",
+            "",
+            "This rule only allows reading the files in `invoices`, an S3 bucket (a file container). The ARN is the unique identifier of a resource in AWS.",
+            "",
+            "**In other clouds:** all three use regions and availability zones.",
+            "",
+            "|AWS|Azure|Google Cloud|",
+            "|---|---|---|",
+            "|IAM|Entra ID + Azure RBAC|Cloud IAM|",
+            "",
+            "**In an interview:** \"I give each service a role with only the permissions it needs ([least privilege](#sec-injection)), instead of storing access keys in the code, and I spread the app across several zones.\""
+          ]
+        },
+        {
+          "id": "aws-compute",
+          "title": "Where your app runs: EC2, ECS and Lambda",
+          "lines": [
+            "Three ways to run an API on AWS, from more control to less management:",
+            "",
+            "|Service|What it is|Fits when…|",
+            "|---|---|---|",
+            "|**EC2**|A virtual machine that you manage|You need full control of the server|",
+            "|**ECS with Fargate**|[Docker](#infra-docker) containers|An API with steady traffic|",
+            "|**Lambda**|A function per event (see [serverless](#arch-serverless))|Occasional traffic or event-driven tasks|",
+            "",
+            "- **ECS** (*Elastic Container Service*) keeps the copies of your container running. Those copies run on EC2 machines that you manage, or with **Fargate**: AWS provides and maintains the machines, and you pay only for each container's CPU and memory.",
+            "- **EKS:** managed [Kubernetes](#infra-kubernetes), if the team already uses it.",
+            "",
+            "**In other clouds:**",
+            "",
+            "|AWS|Azure|Google Cloud|",
+            "|---|---|---|",
+            "|EC2|Virtual Machines|Compute Engine|",
+            "|ECS with Fargate|Container Apps|Cloud Run|",
+            "|EKS|AKS|GKE|",
+            "|Lambda|Azure Functions|Cloud Run functions|",
+            "",
+            "**In an interview:** \"For an API with steady traffic I use containers on ECS with Fargate: I do not manage servers and I have no cold starts. I use Lambda for event-driven tasks or occasional traffic.\""
+          ]
+        },
+        {
+          "id": "aws-data",
+          "title": "Data: S3, RDS and DynamoDB",
+          "lines": [
+            "- **S3** (*Simple Storage Service*): stores files (images, PDFs) in **buckets**. It is not a disk: you read and write through an API, and it grows without you managing space.",
+            "- **RDS** (*Relational Database Service*): managed PostgreSQL or MySQL. AWS handles backups and updates, and with *Multi-AZ* it keeps a copy in another zone that replaces the main one if it fails.",
+            "- **DynamoDB:** a key-value database for very fast reads by key. It is *serverless*: you do not choose or manage machines, and you can pay for each read and write.",
+            "",
+            "**Presigned URL:** a temporary link to upload or download a file directly to S3, without going through your API.",
+            "",
+            "```ts",
+            "// The API creates the link (s3: client from @aws-sdk, the official library) and the browser uploads with it",
+            "const url = await getSignedUrl(s3, new PutObjectCommand({ Bucket: 'invoices', Key: 'f-123.pdf' }), {",
+            "  expiresIn: 300, // Valid for 5 minutes",
+            "});",
+            "```",
+            "",
+            "**In other clouds:**",
+            "",
+            "|AWS|Azure|Google Cloud|",
+            "|---|---|---|",
+            "|S3|Blob Storage|Cloud Storage|",
+            "|RDS|Azure Database for PostgreSQL|Cloud SQL|",
+            "|DynamoDB|Cosmos DB|Firestore|",
+            "",
+            "**In an interview:** \"I store files in S3 and hand out presigned URLs so the client uploads them directly, without loading the API. The relational database goes in RDS, which manages backups and replicas.\""
+          ]
+        },
+        {
+          "id": "aws-messaging",
+          "title": "Messaging: SQS and SNS",
+          "lines": [
+            "- **SQS** (*Simple Queue Service*): a queue; each message is processed by only one consumer (see [event-driven architecture](#arch-eda)).",
+            "    - **Visibility timeout:** reading a message does not delete it. SQS hides it from the other workers for a while (e.g. 30 s), and the worker deletes it when done. If it fails before that, the message appears again and another worker retries it.",
+            "    - **DLQ** (*dead-letter queue*): after several failed attempts (e.g. 5), the message moves to this separate queue to be reviewed, instead of being retried forever.",
+            "    - **Standard or FIFO:** a standard queue can repeat and reorder messages (the worker must be idempotent); a FIFO queue keeps the order and avoids duplicates, but accepts fewer messages per second.",
+            "- **SNS** (*Simple Notification Service*): pub/sub; a message published to a **topic** reaches all its subscribers.",
+            "",
+            "**Fan-out:** one event in SNS, one SQS queue per consumer.",
+            "",
+            "```",
+            "Order created → SNS (topic \"orders\") → SQS emails  → email worker",
+            "                                     → SQS billing → billing worker",
+            "```",
+            "",
+            "**In other clouds:**",
+            "",
+            "|AWS|Azure|Google Cloud|",
+            "|---|---|---|",
+            "|SQS|Service Bus (queues)|Pub/Sub|",
+            "|SNS|Service Bus (topics)|Pub/Sub|",
+            "",
+            "**In an interview:** \"If the worker fails, the message reappears when the visibility timeout ends and, after several attempts, it goes to the DLQ. If several services react to one event, I use fan-out with SNS and SQS.\""
+          ]
+        },
+        {
+          "id": "aws-operations",
+          "title": "Operations: CloudWatch, Secrets Manager and API Gateway",
+          "lines": [
+            "- **CloudWatch:** collects your services' logs (e.g. what a Lambda writes with `console.log` arrives on its own), their metrics (errors, latency, CPU) and **alarms**: rules that alert when a metric crosses a limit, like \"more than 10 5xx errors in 5 minutes\" (see [observability](#arch-observability)).",
+            "- **Secrets Manager:** stores secrets encrypted, like the database password. The app reads them at startup, with the permission of its IAM role, and AWS can change them every so often (*rotation*, see [secrets](#sec-passwords-secrets)).",
+            "- **API Gateway:** the HTTP entry point managed by AWS. It receives requests and sends them to a Lambda or another service, and adds authentication and request limits (see [API Gateway](#arch-gateway-saga)).",
+            "",
+            "**Example of how they connect:**",
+            "",
+            "```",
+            "Client → API Gateway → Lambda → reads the DB password from Secrets Manager",
+            "                         ↓",
+            "                    CloudWatch: logs and metrics → alarm if errors go up",
+            "```",
+            "",
+            "**In other clouds:**",
+            "",
+            "|AWS|Azure|Google Cloud|",
+            "|---|---|---|",
+            "|CloudWatch|Azure Monitor|Cloud Monitoring and Cloud Logging|",
+            "|Secrets Manager|Key Vault|Secret Manager|",
+            "|API Gateway|API Management|API Gateway|",
+            "",
+            "**In an interview:** \"I expose the Lambdas through API Gateway, read secrets from Secrets Manager with the service's role, and set CloudWatch alarms on errors and latency.\""
           ]
         }
       ]
