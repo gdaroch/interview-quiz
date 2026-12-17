@@ -6562,5 +6562,807 @@
     "answer": 2,
     "explanation": "Que los tests pasen no demuestra que sea seguro. Un error clásico es BOLA: cualquier usuario con sesión iniciada lee el registro de otro cambiando el ID. Revisa la autorización, la validación, los tests negativos y los campos sensibles.",
     "guideId": "ai-risks"
+  },
+  {
+    "id": "nest-provider-meaning",
+    "topic": "NestJS",
+    "question": "En NestJS, ¿qué es un provider?",
+    "options": [
+      "Una clase que Nest crea e inyecta, como un service",
+      "Una clase que define las rutas y los endpoints HTTP",
+      "Un archivo con las variables de entorno de la app",
+      "Una función que revisa el body de cada request"
+    ],
+    "answer": 0,
+    "explanation": "Las clases con @Injectable() son providers: Nest crea una instancia y la pasa por constructor a quien la pide. Los endpoints van en los controllers.",
+    "guideId": "nest-what"
+  },
+  {
+    "id": "nest-decorator-role",
+    "topic": "NestJS",
+    "question": "¿Qué le indican a Nest los decoradores como @Controller() y @Injectable()?",
+    "options": [
+      "Cómo compilar los archivos de TypeScript",
+      "En qué orden se cargan los archivos",
+      "A qué base de datos se conecta cada clase",
+      "Qué rol cumple cada clase en la app"
+    ],
+    "answer": 3,
+    "explanation": "Los decoradores agregan información a una clase: @Controller() la marca como entrada HTTP y @Injectable() como un provider que Nest puede crear e inyectar.",
+    "guideId": "nest-what"
+  },
+  {
+    "id": "nest-module-export-import",
+    "topic": "NestJS",
+    "question": "OrdersService necesita PaymentsService, que pertenece a PaymentsModule. ¿Qué se requiere?",
+    "options": [
+      "Agregar @Inject() al constructor de OrdersService, nada más",
+      "Solo importar PaymentsModule en los imports de OrdersModule",
+      "Exportarlo en PaymentsModule e importar ese módulo",
+      "Marcar PaymentsService como global con @Injectable()"
+    ],
+    "answer": 2,
+    "explanation": "Un provider solo se ve dentro de su módulo. Debe estar en los exports de su módulo, y el otro módulo debe importar ese módulo. Importarlo no basta si no está exportado.",
+    "guideId": "nest-modules"
+  },
+  {
+    "id": "nest-module-singleton",
+    "topic": "NestJS",
+    "question": "Por defecto, ¿cuántas instancias de un provider crea Nest?",
+    "options": [
+      "Una por request",
+      "Una por cada módulo que lo importa",
+      "Una para toda la app",
+      "Una por cada clase que lo inyecta"
+    ],
+    "answer": 2,
+    "explanation": "Los providers son singletons por defecto: Nest crea una instancia y la comparte con todos los que la piden. Se puede tener uno por request, pero hay que configurarlo.",
+    "guideId": "nest-modules"
+  },
+  {
+    "id": "nest-module-missing-export",
+    "topic": "NestJS",
+    "question": "Un provider no está en los exports de su módulo, y otro módulo lo pide en un constructor. ¿Qué pasa?",
+    "options": [
+      "Nest crea una instancia nueva para ese módulo",
+      "Solo la primera request falla con un 500",
+      "El constructor recibe undefined",
+      "La app no arranca: Nest no puede resolverlo"
+    ],
+    "answer": 3,
+    "explanation": "Nest resuelve las dependencias al iniciar la app. Si no encuentra un provider, lanza un error al arrancar, en vez de fallar después en una request.",
+    "guideId": "nest-modules"
+  },
+  {
+    "id": "nest-dto-whitelist",
+    "topic": "NestJS",
+    "question": "¿Qué hace ValidationPipe con whitelist: true?",
+    "options": [
+      "Rechaza las requests que llegan desde IPs desconocidas",
+      "Convierte cada valor del body a string",
+      "Acepta solo los campos marcados como opcionales",
+      "Descarta los campos del body que no están en el DTO"
+    ],
+    "answer": 3,
+    "explanation": "Con whitelist, las propiedades sin decoradores de validación en el DTO se eliminan, así un cliente no puede colar campos como status: 'paid'.",
+    "guideId": "nest-controller-dto"
+  },
+  {
+    "id": "nest-dto-invalid-body",
+    "topic": "NestJS",
+    "question": "El body de una request no cumple una regla de class-validator del DTO. ¿Qué responde ValidationPipe?",
+    "options": [
+      "401 Unauthorized",
+      "409 Conflict",
+      "500 Internal Server Error",
+      "400 Bad Request"
+    ],
+    "answer": 3,
+    "explanation": "ValidationPipe rechaza la request con 400 antes de ejecutar el handler, con la lista de reglas que no se cumplen. 409 es para conflictos con el estado actual de los datos.",
+    "guideId": "nest-controller-dto"
+  },
+  {
+    "id": "nest-post-default-status",
+    "topic": "NestJS",
+    "question": "¿Qué código de estado devuelve por defecto un handler con @Post() en Nest?",
+    "options": [
+      "200 OK",
+      "201 Created",
+      "202 Accepted",
+      "204 No Content"
+    ],
+    "answer": 1,
+    "explanation": "Nest responde 201 por defecto en POST y 200 en los demás métodos. Se cambia con @HttpCode(), por ejemplo en una acción que no crea nada.",
+    "guideId": "nest-controller-dto"
+  },
+  {
+    "id": "nest-tokens-swap",
+    "topic": "NestJS",
+    "question": "Un service recibe un PaymentGateway mediante un token. Para cambiar de proveedor de pagos, ¿qué cambia?",
+    "options": [
+      "El constructor del service y sus tests",
+      "Cada controller que usa el service",
+      "La interface y el service",
+      "El useClass en el provider del módulo"
+    ],
+    "answer": 3,
+    "explanation": "Se escribe un adapter nuevo que implementa la misma interface y se cambia useClass en el módulo. El service solo conoce el token y la interface, así que no cambia.",
+    "guideId": "nest-tokens"
+  },
+  {
+    "id": "nest-tokens-usevalue",
+    "topic": "NestJS",
+    "question": "¿Qué hace { provide: TOKEN, useValue: obj } en los providers de un módulo?",
+    "options": [
+      "Entrega ese mismo objeto para el token",
+      "Crea una instancia nueva de la clase de obj",
+      "Copia obj en todos los módulos de la app",
+      "Usa obj solo si la clase real falla"
+    ],
+    "answer": 0,
+    "explanation": "useValue entrega el objeto dado tal cual, sin crear una instancia. Es la forma típica de inyectar un mock en los tests; con useClass, en cambio, Nest crea la clase.",
+    "guideId": "nest-tokens"
+  },
+  {
+    "id": "nest-lifecycle-first",
+    "topic": "NestJS",
+    "question": "De estas piezas, ¿cuál se ejecuta primero en una request de Nest?",
+    "options": [
+      "Pipe",
+      "Interceptor",
+      "Guard",
+      "Exception filter"
+    ],
+    "answer": 2,
+    "explanation": "El orden es middleware, guards, interceptors (antes), pipes, handler, interceptors (después) y exception filters si algo falló.",
+    "guideId": "nest-lifecycle"
+  },
+  {
+    "id": "nest-lifecycle-errors",
+    "topic": "NestJS",
+    "question": "¿Qué pieza convierte en respuesta HTTP un error lanzado en cualquier paso?",
+    "options": [
+      "Un middleware global",
+      "Un pipe",
+      "Un interceptor",
+      "Un exception filter"
+    ],
+    "answer": 3,
+    "explanation": "Los exception filters atrapan los errores que lanzan guards, pipes, interceptors o el handler, y arman la respuesta, por ejemplo un error de dominio traducido a 409.",
+    "guideId": "nest-lifecycle"
+  },
+  {
+    "id": "nest-lifecycle-order",
+    "topic": "NestJS",
+    "question": "¿Qué orden es el correcto para una request en Nest?",
+    "options": [
+      "Guard → Pipe → Handler",
+      "Pipe → Guard → Handler",
+      "Handler → Guard → Pipe",
+      "Guard → Handler → Pipe"
+    ],
+    "answer": 0,
+    "explanation": "Primero los guards deciden si la request puede seguir; luego los pipes validan y transforman los datos; después se ejecuta el handler.",
+    "guideId": "nest-lifecycle"
+  },
+  {
+    "id": "nest-auth-guard-not-middleware",
+    "topic": "NestJS",
+    "question": "¿Por qué la autenticación va en un guard y no en un middleware en Nest?",
+    "options": [
+      "El middleware no puede leer los headers de la request",
+      "El middleware no puede responder un 401",
+      "Los guards siempre son más rápidos que el middleware",
+      "Un guard sabe qué handler se va a ejecutar"
+    ],
+    "answer": 3,
+    "explanation": "El middleware corre antes de que Nest elija el handler, así que no puede leer sus decoradores, como uno que marca una ruta como pública. Un guard recibe ese contexto.",
+    "guideId": "nest-where-validation"
+  },
+  {
+    "id": "nest-business-rule-place",
+    "topic": "NestJS",
+    "question": "¿Dónde debería ir la regla «un pedido pagado no se puede cancelar»?",
+    "options": [
+      "En un pipe",
+      "En un guard",
+      "En el service",
+      "En la clase del DTO"
+    ],
+    "answer": 2,
+    "explanation": "Es una regla de negocio: necesita el estado actual del pedido, que el service puede cargar desde la BD. Los pipes y los DTOs solo ven el dato recibido.",
+    "guideId": "nest-where-validation"
+  },
+  {
+    "id": "nest-guard-true",
+    "topic": "NestJS",
+    "question": "¿Qué pasa cuando canActivate() de un guard devuelve true?",
+    "options": [
+      "La request sigue al siguiente paso",
+      "La respuesta se envía de inmediato",
+      "Se salta el handler",
+      "La request se reintenta una vez"
+    ],
+    "answer": 0,
+    "explanation": "true deja que la request siga. Para cortarla, el guard devuelve false o lanza una excepción como UnauthorizedException (401).",
+    "guideId": "nest-guards"
+  },
+  {
+    "id": "nest-guard-userid-source",
+    "topic": "NestJS",
+    "question": "¿Por qué el controller debe tomar el userId del token verificado y no del body?",
+    "options": [
+      "El body se lee recién después de ejecutar el handler",
+      "Un cliente podría enviar el id de otro usuario",
+      "Leer el token es más rápido que el body",
+      "El body no puede contener ids numéricos"
+    ],
+    "answer": 1,
+    "explanation": "El body lo controla el cliente. La firma del token ya la verificó el guard, así que su claim sub es un id de usuario confiable.",
+    "guideId": "nest-guards"
+  },
+  {
+    "id": "nest-guard-expired",
+    "topic": "NestJS",
+    "question": "verifyAsync() lanza un error porque el JWT expiró. ¿Qué debería responder el guard?",
+    "options": [
+      "400 Bad Request",
+      "401 Unauthorized",
+      "403 Forbidden",
+      "419 Session Expired"
+    ],
+    "answer": 1,
+    "explanation": "Un token expirado significa que no hay autenticación válida, así que es 401. 403 es para un usuario autenticado sin permiso. 419 no es un código HTTP estándar.",
+    "guideId": "nest-guards"
+  },
+  {
+    "id": "nest-public-setmetadata",
+    "topic": "NestJS",
+    "question": "¿Qué hace SetMetadata(IS_PUBLIC_KEY, true) dentro de un decorador @Public()?",
+    "options": [
+      "Adjunta un dato al método que un guard puede leer",
+      "Desactiva todos los guards de la app en todas las rutas",
+      "Registra la ruta sin ningún middleware",
+      "Hace que el handler corra antes que los guards"
+    ],
+    "answer": 0,
+    "explanation": "SetMetadata solo guarda un valor en el método o la clase. El guard lo lee con Reflector y decide dejar pasar la request.",
+    "guideId": "nest-public-metadata"
+  },
+  {
+    "id": "nest-public-default-protected",
+    "topic": "NestJS",
+    "question": "¿Por qué proteger todas las rutas con un guard global y marcar las excepciones como públicas?",
+    "options": [
+      "Los guards globales son más rápidos que los de cada controller",
+      "Una ruta nueva queda protegida si olvidas un decorador",
+      "Las rutas públicas no se pueden testear de otra forma",
+      "Elimina la necesidad de un endpoint de login"
+    ],
+    "answer": 1,
+    "explanation": "Seguro por defecto: olvidar @Public() solo deja una ruta privada por error, algo fácil de notar. Olvidar @UseGuards() la dejaría expuesta.",
+    "guideId": "nest-public-metadata"
+  },
+  {
+    "id": "nest-public-getallandoverride",
+    "topic": "NestJS",
+    "question": "¿Qué devuelve reflector.getAllAndOverride(key, [context.getHandler(), context.getClass()])?",
+    "options": [
+      "El valor del método, o si no hay, el del controller",
+      "Los valores de ambos, unidos en un array",
+      "Solo el valor del controller",
+      "El valor del controller, o si no hay, el del método"
+    ],
+    "answer": 0,
+    "explanation": "Devuelve el primer valor que encuentra, en el orden de la lista: primero el método y luego la clase. Así puede ser público un solo método o el controller completo.",
+    "guideId": "nest-public-metadata"
+  },
+  {
+    "id": "nest-interceptor-map",
+    "topic": "NestJS",
+    "question": "Con este interceptor, el handler devuelve { id: 1 }. ¿Qué recibe el cliente?",
+    "options": [
+      "{ id: 1 }",
+      "{ data: { id: 1 } }",
+      "{ data: 1 }",
+      "{ body: { id: 1 } }"
+    ],
+    "answer": 1,
+    "explanation": "map recibe lo que devolvió el handler y lo reemplaza por un valor nuevo: el objeto completo queda dentro de data.",
+    "guideId": "nest-interceptors",
+    "code": {
+      "language": "typescript",
+      "lines": [
+        "return next.handle().pipe(",
+        "  map(body => ({ data: body })),",
+        ");"
+      ]
+    }
+  },
+  {
+    "id": "nest-interceptor-finalize",
+    "topic": "NestJS",
+    "question": "¿Qué operador de RxJS se ejecuta cuando el handler termina, haya funcionado o fallado?",
+    "options": [
+      "map",
+      "tap",
+      "finalize",
+      "catchError"
+    ],
+    "answer": 2,
+    "explanation": "finalize corre al final en ambos casos, por eso sirve para medir duraciones. map transforma la respuesta y tap la lee sin cambiarla.",
+    "guideId": "nest-interceptors"
+  },
+  {
+    "id": "nest-interceptor-pattern",
+    "topic": "NestJS",
+    "question": "¿Qué patrón de diseño sigue un interceptor de Nest?",
+    "options": [
+      "Adapter",
+      "Observer",
+      "Chain of Responsibility",
+      "Decorator"
+    ],
+    "answer": 3,
+    "explanation": "Envuelve al handler con el mismo contrato y le agrega comportamiento antes y después, sin modificarlo. Eso es el patrón Decorator.",
+    "guideId": "nest-interceptors"
+  },
+  {
+    "id": "nest-filter-benefit",
+    "topic": "NestJS",
+    "question": "¿Cuál es la principal ventaja de lanzar errores de dominio y traducirlos en un exception filter?",
+    "options": [
+      "Los errores de dominio se lanzan más rápido",
+      "Nest solo puede atrapar errores de dominio",
+      "Los filters ocultan todos los errores de los logs",
+      "El service no necesita saber nada de HTTP"
+    ],
+    "answer": 3,
+    "explanation": "El service lanza OrderAlreadyPaidError y el filter decide que es un 409. La misma regla sigue teniendo sentido si corre desde un worker, que no usa HTTP.",
+    "guideId": "nest-exception-filters"
+  },
+  {
+    "id": "nest-filter-global",
+    "topic": "NestJS",
+    "question": "¿Cómo se aplica un exception filter a toda la app desde un módulo?",
+    "options": [
+      "{ provide: APP_INTERCEPTOR, useClass: MyFilter }",
+      "@Catch() en la clase AppModule",
+      "{ provide: APP_FILTER, useClass: MyFilter }",
+      "exports: [MyFilter] en cada módulo"
+    ],
+    "answer": 2,
+    "explanation": "APP_FILTER registra el filter de forma global y permite que reciba dependencias por inyección. APP_GUARD es el token equivalente para guards.",
+    "guideId": "nest-exception-filters"
+  },
+  {
+    "id": "nest-unit-mock-repo",
+    "topic": "NestJS",
+    "question": "En un unit test de Nest, ¿cómo reemplazas el repositorio real por un mock?",
+    "options": [
+      "Registrar el mismo token con useValue: mock",
+      "Quitar el repositorio del módulo",
+      "Importar una versión de prueba de AppModule",
+      "Levantar la app completa contra una BD de prueba"
+    ],
+    "answer": 0,
+    "explanation": "El service pide el token, así que el módulo de prueba registra ese token con el mock. El service lo recibe sin ningún cambio en su código.",
+    "guideId": "nest-unit-tests"
+  },
+  {
+    "id": "nest-unit-compile",
+    "topic": "NestJS",
+    "question": "¿Qué hace .compile() en Test.createTestingModule(...)?",
+    "options": [
+      "Compila los archivos de TypeScript a JavaScript",
+      "Crea las instancias y resuelve sus dependencias",
+      "Levanta un servidor HTTP en un puerto libre",
+      "Ejecuta todos los tests del archivo"
+    ],
+    "answer": 1,
+    "explanation": "compile() hace lo mismo que Nest al iniciar: lee los providers, crea las instancias y las inyecta. Luego moduleRef.get() devuelve una de ellas.",
+    "guideId": "nest-unit-tests"
+  },
+  {
+    "id": "nest-e2e-main-ts",
+    "topic": "NestJS",
+    "question": "¿Por qué un ValidationPipe registrado solo en main.ts puede faltar en un test e2e?",
+    "options": [
+      "Los tests e2e desactivan todos los pipes",
+      "Supertest elimina los pipes globales",
+      "El test no ejecuta main.ts",
+      "Los pipes solo corren en el build de producción"
+    ],
+    "answer": 2,
+    "explanation": "El test arma la app desde AppModule, no desde main.ts. Registrar el pipe como provider con APP_PIPE hace que se aplique en ambos lados.",
+    "guideId": "nest-e2e"
+  },
+  {
+    "id": "nest-e2e-vs-unit",
+    "topic": "NestJS",
+    "question": "¿Qué verifica un test e2e que un unit test del service no verifica?",
+    "options": [
+      "Que guards, pipes y filters están bien conectados",
+      "Que las reglas del service devuelven el valor correcto",
+      "Que el código compila sin errores de tipos",
+      "Que cada función tarda menos de 100 ms"
+    ],
+    "answer": 0,
+    "explanation": "Un unit test llama directo al service. Un e2e envía requests HTTP reales, así que muestra, por ejemplo, un 401 del guard o un 400 del pipe.",
+    "guideId": "nest-e2e"
+  },
+  {
+    "id": "nest-e2e-global-pieces",
+    "topic": "NestJS",
+    "question": "¿Cómo se deben registrar las piezas globales para que los tests e2e también las usen?",
+    "options": [
+      "Con app.useGlobalPipes() en main.ts",
+      "Como providers de un módulo, con tokens como APP_PIPE",
+      "Dentro de cada archivo de test, antes de cada request",
+      "Con variables de entorno que se leen al iniciar la app"
+    ],
+    "answer": 1,
+    "explanation": "Los providers con estos tokens viven en un módulo, así que cualquier app armada desde AppModule los tiene, incluida la del test.",
+    "guideId": "nest-e2e"
+  },
+  {
+    "id": "aws-two-zones",
+    "topic": "AWS",
+    "question": "¿Por qué correr una app en dos zonas de disponibilidad?",
+    "options": [
+      "Para pagar menos por transferencia de datos",
+      "Para que la caída de un datacenter no la bote",
+      "Para usar dos cuentas de AWS separadas",
+      "Porque las políticas de IAM exigen al menos dos zonas"
+    ],
+    "answer": 1,
+    "explanation": "Las zonas de disponibilidad son datacenters separados dentro de una región. Si una falla, la copia en la otra zona sigue atendiendo.",
+    "guideId": "aws-regions-iam"
+  },
+  {
+    "id": "aws-iam-role",
+    "topic": "AWS",
+    "question": "¿Para qué se usa principalmente un rol de IAM?",
+    "options": [
+      "Dar permisos temporales a un servicio sin claves guardadas",
+      "Agrupar a los usuarios por departamento para dividir la factura",
+      "Guardar contraseñas cifradas de una BD",
+      "Elegir en qué región corre un servicio"
+    ],
+    "answer": 0,
+    "explanation": "Un rol es un conjunto de políticas que se asigna a un servicio, como una Lambda. AWS le entrega credenciales temporales, así no hay claves de acceso fijas en el código.",
+    "guideId": "aws-regions-iam"
+  },
+  {
+    "id": "aws-policy-read",
+    "topic": "AWS",
+    "question": "¿Qué permite esta regla de una política de IAM?",
+    "options": [
+      "Leer y escribir archivos en el bucket invoices",
+      "Borrar el bucket invoices",
+      "Listar todos los buckets de la cuenta",
+      "Leer archivos en el bucket invoices"
+    ],
+    "answer": 3,
+    "explanation": "s3:GetObject solo lee objetos, y el recurso se limita a los archivos dentro de invoices. Escribir necesitaría s3:PutObject.",
+    "guideId": "aws-regions-iam",
+    "code": {
+      "language": "json",
+      "lines": [
+        "{",
+        "  \"Effect\": \"Allow\",",
+        "  \"Action\": \"s3:GetObject\",",
+        "  \"Resource\": \"arn:aws:s3:::invoices/*\"",
+        "}"
+      ]
+    }
+  },
+  {
+    "id": "aws-steady-api",
+    "topic": "AWS",
+    "question": "Una API recibe tráfico constante todo el día. ¿Qué opción suele convenir más?",
+    "options": [
+      "Lambda, porque escala hasta cero",
+      "Contenedores en ECS con Fargate",
+      "Una sola máquina EC2 administrada a mano",
+      "Solo API Gateway, sin cómputo"
+    ],
+    "answer": 1,
+    "explanation": "Con tráfico constante, los contenedores evitan los cold starts y el costo por ejecución de Lambda, y Fargate te ahorra administrar las máquinas.",
+    "guideId": "aws-compute"
+  },
+  {
+    "id": "aws-fargate",
+    "topic": "AWS",
+    "question": "¿Qué agrega Fargate a ECS?",
+    "options": [
+      "Convierte los contenedores en funciones Lambda",
+      "Agrega un cluster administrado de Kubernetes encima de ECS",
+      "Reemplaza las imágenes Docker por imágenes de VM",
+      "AWS pone y mantiene las máquinas de los contenedores"
+    ],
+    "answer": 3,
+    "explanation": "Sin Fargate, ECS corre los contenedores en máquinas EC2 que administras tú. Con Fargate, AWS se encarga de las máquinas y pagas la CPU y memoria de cada contenedor.",
+    "guideId": "aws-compute"
+  },
+  {
+    "id": "aws-lambda-downside",
+    "topic": "AWS",
+    "question": "¿Qué desventaja tiene Lambda para una API con tráfico constante?",
+    "options": [
+      "No puede recibir requests HTTP",
+      "Necesita un cluster de Kubernetes para correr sus funciones",
+      "Los cold starts y pagar por cada ejecución",
+      "Solo soporta código Python"
+    ],
+    "answer": 2,
+    "explanation": "Lambda brilla con tráfico esporádico. Con tráfico constante, los cold starts agregan latencia y pagar por ejecución suele costar más que un contenedor.",
+    "guideId": "aws-compute"
+  },
+  {
+    "id": "aws-presigned-url",
+    "topic": "AWS",
+    "question": "¿Por qué usar una URL prefirmada para que los usuarios suban archivos grandes a S3?",
+    "options": [
+      "El archivo va directo a S3 sin cargar la API",
+      "S3 rechaza cualquier archivo enviado desde una API backend",
+      "Comprime el archivo antes de subirlo",
+      "Deja el archivo público para siempre"
+    ],
+    "answer": 0,
+    "explanation": "La API solo genera un link firmado y temporal. El navegador sube a S3 con él, así el archivo no ocupa la memoria ni el ancho de banda de la API.",
+    "guideId": "aws-data"
+  },
+  {
+    "id": "aws-rds-multiaz",
+    "topic": "AWS",
+    "question": "¿Qué te da Multi-AZ en RDS?",
+    "options": [
+      "Una copia de respaldo en otra zona, para fallos",
+      "Queries más rápidas al repartir tablas entre zonas",
+      "Traducción automática entre dialectos de SQL",
+      "Una capa de caché delante de la BD"
+    ],
+    "answer": 0,
+    "explanation": "Multi-AZ mantiene una copia de respaldo de la BD en otra zona de disponibilidad. Es para disponibilidad, no para hacer más rápidas las queries.",
+    "guideId": "aws-data"
+  },
+  {
+    "id": "aws-managed-relational",
+    "topic": "AWS",
+    "question": "¿Qué servicio de AWS es una BD relacional administrada, como PostgreSQL?",
+    "options": [
+      "DynamoDB",
+      "S3",
+      "SQS",
+      "RDS"
+    ],
+    "answer": 3,
+    "explanation": "RDS corre PostgreSQL o MySQL y se encarga de backups y actualizaciones. DynamoDB es una BD clave-valor, S3 guarda archivos y SQS es una cola.",
+    "guideId": "aws-data"
+  },
+  {
+    "id": "aws-sqs-worker-crash",
+    "topic": "AWS",
+    "question": "Un worker lee un mensaje de SQS y se cae antes de borrarlo. ¿Qué pasa?",
+    "options": [
+      "El mensaje se pierde",
+      "Vuelve a aparecer al vencer el visibility timeout",
+      "SQS lo borra igual después del primer intento de lectura",
+      "Pasa directo a la dead-letter queue"
+    ],
+    "answer": 1,
+    "explanation": "Leer un mensaje solo lo esconde por un tiempo. Como el worker nunca lo borró, vuelve a ser visible y otro worker lo reintenta.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-sqs-timeout-too-short",
+    "topic": "AWS",
+    "question": "Procesar un mensaje toma 60 s, pero el visibility timeout es de 30 s. ¿Qué puede pasar?",
+    "options": [
+      "SQS extiende el timeout por su cuenta",
+      "El mensaje pasa de inmediato a la DLQ",
+      "Otro worker procesa el mismo mensaje",
+      "El worker se detiene a los 30 s"
+    ],
+    "answer": 2,
+    "explanation": "A los 30 s el mensaje vuelve a ser visible mientras el primer worker sigue trabajando, así que se procesa dos veces. El timeout debe ser mayor que lo que tarda el worker.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-sqs-dlq",
+    "topic": "AWS",
+    "question": "¿Para qué sirve una dead-letter queue?",
+    "options": [
+      "Guardar los mensajes que fallaron demasiadas veces",
+      "Guardar mensajes que se enviarán más tarde",
+      "Guardar mensajes ya procesados",
+      "Guardar los mensajes enviados a suscriptores que no existen"
+    ],
+    "answer": 0,
+    "explanation": "Tras un número fijo de intentos fallidos, el mensaje pasa a la DLQ para que no se reintente para siempre y alguien pueda revisarlo.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-fan-out",
+    "topic": "AWS",
+    "question": "El evento «pedido creado» debe llegar a los servicios de correos y de facturación. ¿Montaje típico en AWS?",
+    "options": [
+      "Una cola SQS compartida por ambos workers",
+      "Un tema SNS con una cola SQS por consumidor",
+      "Una cola FIFO con dos grupos de mensajes",
+      "Alarmas de CloudWatch que activan ambos workers"
+    ],
+    "answer": 1,
+    "explanation": "En una cola compartida cada mensaje llega a un solo worker. Con fan-out, SNS copia el evento a una cola por consumidor, y cada uno reintenta por su cuenta.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-sqs-fifo",
+    "topic": "AWS",
+    "question": "Comparada con una cola SQS standard, ¿qué te da una cola FIFO?",
+    "options": [
+      "Mensajes por segundo sin límite",
+      "Copias de cada mensaje para cada suscriptor de la cola",
+      "Orden y sin duplicados, con menos throughput",
+      "Reintentos automáticos sin necesitar DLQ"
+    ],
+    "answer": 2,
+    "explanation": "Una cola standard puede repetir o desordenar mensajes, así que los workers deben ser idempotentes. La FIFO mantiene el orden y evita duplicados, pero acepta menos mensajes por segundo.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-db-password",
+    "topic": "AWS",
+    "question": "¿Dónde debería guardar una app en AWS la contraseña de la BD?",
+    "options": [
+      "En un archivo de entorno dentro del repositorio",
+      "En Secrets Manager, leída con su rol de IAM",
+      "En CloudWatch Logs, cifrada",
+      "Dentro de la imagen Docker"
+    ],
+    "answer": 1,
+    "explanation": "Secrets Manager la guarda cifrada, controla el acceso con IAM, registra cada lectura y puede rotarla. Nunca queda en el código, la imagen ni los logs.",
+    "guideId": "aws-operations"
+  },
+  {
+    "id": "aws-cloudwatch-alarm",
+    "topic": "AWS",
+    "question": "¿Qué es una alarma de CloudWatch?",
+    "options": [
+      "Una línea de log marcada como error",
+      "Una tarea programada que reinicia los servicios que fallan",
+      "Una regla que avisa cuando una métrica pasa un límite",
+      "Una regla de firewall para API Gateway"
+    ],
+    "answer": 2,
+    "explanation": "Por ejemplo, «más de 10 errores 5xx en 5 minutos». La alarma vigila una métrica y avisa, por ejemplo vía SNS, cuando se pasa el límite.",
+    "guideId": "aws-operations"
+  },
+  {
+    "id": "aws-api-gateway",
+    "topic": "AWS",
+    "question": "¿Qué agrega API Gateway delante de una Lambda?",
+    "options": [
+      "Un pool de conexiones a la BD",
+      "Una cola que reintenta mensajes fallidos",
+      "Un runtime de contenedores que la función necesita para correr",
+      "Una entrada HTTP con autenticación y límites de requests"
+    ],
+    "answer": 3,
+    "explanation": "API Gateway recibe las requests HTTP, aplica autenticación y límites de requests, y las envía a la Lambda u otro servicio.",
+    "guideId": "aws-operations"
+  },
+  {
+    "id": "db-es-inverted-index",
+    "topic": "Bases de datos",
+    "question": "¿Por qué Elasticsearch es rápido para encontrar documentos por sus palabras?",
+    "options": [
+      "Mantiene los documentos ordenados por id",
+      "Carga todos los documentos en memoria al iniciar",
+      "Usa un índice invertido: palabra → documentos",
+      "Ejecuta cada consulta en muchos hilos a la vez"
+    ],
+    "answer": 2,
+    "explanation": "Por cada palabra ya tiene la lista de documentos que la contienen, como el índice de un libro, así que una búsqueda no recorre todos los documentos.",
+    "guideId": "db-elasticsearch"
+  },
+  {
+    "id": "db-es-near-real-time",
+    "topic": "Bases de datos",
+    "question": "Se crea un producto y se busca medio segundo después, pero no aparece. ¿Por qué?",
+    "options": [
+      "Un documento nuevo tarda cerca de un segundo en aparecer",
+      "Elasticsearch solo indexa documentos de noche",
+      "Hay que reconstruir todo el índice a mano antes de buscar",
+      "Los resultados quedan en caché por un minuto"
+    ],
+    "answer": 0,
+    "explanation": "Elasticsearch es near real-time: un documento nuevo se puede buscar tras un refresh corto, de cerca de un segundo por defecto.",
+    "guideId": "db-elasticsearch"
+  },
+  {
+    "id": "db-es-not-main-db",
+    "topic": "Bases de datos",
+    "question": "¿Por qué Elasticsearch no suele ser la BD principal de una app?",
+    "options": [
+      "No puede guardar documentos JSON",
+      "No acepta consultas por HTTP",
+      "Solo funciona con datos de logs, no con datos del negocio",
+      "Es near real-time y se alimenta desde la BD principal"
+    ],
+    "answer": 3,
+    "explanation": "La fuente de verdad sigue en una BD como PostgreSQL; Elasticsearch recibe una copia para buscar. Si se pierde el índice, se reconstruye desde esa BD.",
+    "guideId": "db-elasticsearch"
+  },
+  {
+    "id": "db-es-term-vs-match",
+    "topic": "Bases de datos",
+    "question": "Para encontrar documentos con la categoría exacta 'calzado', ¿qué consulta conviene más?",
+    "options": [
+      "match",
+      "must_not",
+      "term",
+      "aggs"
+    ],
+    "answer": 2,
+    "explanation": "term busca un valor exacto, como una categoría o un estado. match es para texto libre: separa palabras y calcula relevancia.",
+    "guideId": "db-elasticsearch-queries"
+  },
+  {
+    "id": "db-es-filter-vs-must",
+    "topic": "Bases de datos",
+    "question": "¿Por qué poner las condiciones de valor exacto en el filter de un bool y no en must?",
+    "options": [
+      "filter no calcula relevancia, así que es más rápido",
+      "filter también encuentra palabras mal escritas",
+      "must no puede tener más de una condición al mismo tiempo",
+      "filter ordena los resultados por relevancia"
+    ],
+    "answer": 0,
+    "explanation": "Ambos deben cumplirse, pero must suma a la relevancia. Para condiciones de sí o no, como una categoría o un rango de precio, basta filter y es más barato.",
+    "guideId": "db-elasticsearch-queries"
+  },
+  {
+    "id": "db-es-aggs-sql",
+    "topic": "Bases de datos",
+    "question": "¿A qué parte de SQL se parecen más las agregaciones de Elasticsearch?",
+    "options": [
+      "JOIN",
+      "GROUP BY",
+      "ORDER BY",
+      "LIMIT"
+    ],
+    "answer": 1,
+    "explanation": "Las agregaciones agrupan documentos y calculan algo por grupo, como un conteo por categoría, igual que GROUP BY con COUNT.",
+    "guideId": "db-elasticsearch-aggregations"
+  },
+  {
+    "id": "db-es-size-zero",
+    "topic": "Bases de datos",
+    "question": "¿Por qué usar size: 0 en una consulta que solo necesita una agregación?",
+    "options": [
+      "Para limitar cada bucket a cero elementos",
+      "Para devolver solo la agregación, sin documentos",
+      "Para desactivar el cálculo de relevancia en la agregación",
+      "Para que la agregación terms sea exacta"
+    ],
+    "answer": 1,
+    "explanation": "size controla cuántos documentos vuelven en la respuesta. Con 0 solo vuelve el resultado de la agregación, sin documentos que no se usan.",
+    "guideId": "db-elasticsearch-aggregations"
+  },
+  {
+    "id": "db-es-kibana",
+    "topic": "Bases de datos",
+    "question": "¿Qué es Kibana?",
+    "options": [
+      "Una librería que envía los logs desde una app de Node",
+      "El lenguaje de consultas de Elasticsearch",
+      "La interfaz web para buscar y graficar los datos",
+      "Un plugin que respalda los índices"
+    ],
+    "answer": 2,
+    "explanation": "Kibana muestra los datos de Elasticsearch en tablas y gráficos, y su consola Dev Tools acepta las mismas consultas JSON que el código. El lenguaje de consultas es el Query DSL.",
+    "guideId": "db-elasticsearch-aggregations"
   }
 ]

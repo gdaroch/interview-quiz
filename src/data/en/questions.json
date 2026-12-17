@@ -6562,5 +6562,807 @@
     "answer": 2,
     "explanation": "Passing tests do not prove security. A classic miss is BOLA: any logged-in user reading another user's record by changing the ID. Review authorization, validation, negative tests and sensitive fields.",
     "guideId": "ai-risks"
+  },
+  {
+    "id": "nest-provider-meaning",
+    "topic": "NestJS",
+    "question": "In NestJS, what is a provider?",
+    "options": [
+      "A class Nest creates and injects, like a service",
+      "A class that defines the routes and HTTP endpoints",
+      "A file that lists the app's environment variables",
+      "A function that checks the body of each request"
+    ],
+    "answer": 0,
+    "explanation": "Classes marked with @Injectable() are providers: Nest creates one instance and passes it through the constructor to whoever asks for it. Endpoints live in controllers.",
+    "guideId": "nest-what"
+  },
+  {
+    "id": "nest-decorator-role",
+    "topic": "NestJS",
+    "question": "What do decorators like @Controller() and @Injectable() tell Nest?",
+    "options": [
+      "How to compile the TypeScript files to JS",
+      "In what order the files are loaded",
+      "Which database each class should connect to",
+      "Which role each class plays in the app"
+    ],
+    "answer": 3,
+    "explanation": "Decorators attach information to a class: @Controller() marks it as an HTTP entry point and @Injectable() as a provider that Nest can create and inject.",
+    "guideId": "nest-what"
+  },
+  {
+    "id": "nest-module-export-import",
+    "topic": "NestJS",
+    "question": "OrdersService needs PaymentsService, which belongs to PaymentsModule. What is required?",
+    "options": [
+      "Add @Inject() to the OrdersService constructor, nothing else",
+      "Only import PaymentsModule in OrdersModule's imports",
+      "Export it from PaymentsModule and import that module",
+      "Mark PaymentsService as global with @Injectable()"
+    ],
+    "answer": 2,
+    "explanation": "A provider is only visible inside its module. It must be in the exports of its own module, and the other module must import that module. Importing alone is not enough if it is not exported.",
+    "guideId": "nest-modules"
+  },
+  {
+    "id": "nest-module-singleton",
+    "topic": "NestJS",
+    "question": "By default, how many instances of a provider does Nest create?",
+    "options": [
+      "One per request",
+      "One per module that imports it",
+      "One for the whole app",
+      "One per class that injects it"
+    ],
+    "answer": 2,
+    "explanation": "Providers are singletons by default: Nest creates one instance and shares it with everyone who asks for it. A request-scoped provider is possible, but it must be configured.",
+    "guideId": "nest-modules"
+  },
+  {
+    "id": "nest-module-missing-export",
+    "topic": "NestJS",
+    "question": "A provider is not in its module's exports, and another module asks for it in a constructor. What happens?",
+    "options": [
+      "Nest silently creates a new instance for that module",
+      "Only the first request fails with a 500",
+      "The constructor receives undefined",
+      "The app fails to start: Nest cannot resolve it"
+    ],
+    "answer": 3,
+    "explanation": "Nest resolves dependencies when the app starts. If it cannot find a provider, it throws an error at startup instead of failing later on a request.",
+    "guideId": "nest-modules"
+  },
+  {
+    "id": "nest-dto-whitelist",
+    "topic": "NestJS",
+    "question": "What does ValidationPipe do with whitelist: true?",
+    "options": [
+      "Rejects requests from unknown IP addresses",
+      "Converts every body value to a string",
+      "Accepts only the fields marked as optional",
+      "Drops body fields that are not in the DTO"
+    ],
+    "answer": 3,
+    "explanation": "With whitelist, properties without validation decorators in the DTO are removed, so a client cannot sneak in fields like status: 'paid'.",
+    "guideId": "nest-controller-dto"
+  },
+  {
+    "id": "nest-dto-invalid-body",
+    "topic": "NestJS",
+    "question": "A request body breaks a class-validator rule of the DTO. What does ValidationPipe respond?",
+    "options": [
+      "401 Unauthorized",
+      "409 Conflict",
+      "500 Internal Server Error",
+      "400 Bad Request"
+    ],
+    "answer": 3,
+    "explanation": "ValidationPipe rejects the request with 400 before the handler runs, with the list of broken rules. 409 is for conflicts with the current state of the data.",
+    "guideId": "nest-controller-dto"
+  },
+  {
+    "id": "nest-post-default-status",
+    "topic": "NestJS",
+    "question": "What status code does a @Post() handler return by default in Nest?",
+    "options": [
+      "200 OK",
+      "201 Created",
+      "202 Accepted",
+      "204 No Content"
+    ],
+    "answer": 1,
+    "explanation": "Nest answers POST with 201 by default and the other methods with 200. You change it with @HttpCode(), for example for an action that creates nothing.",
+    "guideId": "nest-controller-dto"
+  },
+  {
+    "id": "nest-tokens-swap",
+    "topic": "NestJS",
+    "question": "A service receives a PaymentGateway through a token. To switch payment providers, what changes?",
+    "options": [
+      "The service constructor and its tests",
+      "Every controller that uses the service",
+      "The interface and the service",
+      "The useClass in the module's provider"
+    ],
+    "answer": 3,
+    "explanation": "You write a new adapter that implements the same interface and change useClass in the module. The service only knows the token and the interface, so it does not change.",
+    "guideId": "nest-tokens"
+  },
+  {
+    "id": "nest-tokens-usevalue",
+    "topic": "NestJS",
+    "question": "What does { provide: TOKEN, useValue: obj } do in a module's providers?",
+    "options": [
+      "Delivers that exact object for the token",
+      "Creates a new instance of the class of obj",
+      "Copies obj into every module of the app",
+      "Uses obj only if the real class fails"
+    ],
+    "answer": 0,
+    "explanation": "useValue hands over the given object as is, with no new instance. It is the usual way to inject a mock in tests; useClass instead makes Nest create the class.",
+    "guideId": "nest-tokens"
+  },
+  {
+    "id": "nest-lifecycle-first",
+    "topic": "NestJS",
+    "question": "Of these pieces, which one runs first for a request in Nest?",
+    "options": [
+      "Pipe",
+      "Interceptor",
+      "Guard",
+      "Exception filter"
+    ],
+    "answer": 2,
+    "explanation": "The order is middleware, guards, interceptors (before), pipes, handler, interceptors (after), and exception filters if something failed.",
+    "guideId": "nest-lifecycle"
+  },
+  {
+    "id": "nest-lifecycle-errors",
+    "topic": "NestJS",
+    "question": "Which piece turns an error thrown in any step into an HTTP response?",
+    "options": [
+      "A global middleware",
+      "A pipe",
+      "An interceptor",
+      "An exception filter"
+    ],
+    "answer": 3,
+    "explanation": "Exception filters catch errors thrown by guards, pipes, interceptors or the handler, and build the response, for example a domain error mapped to 409.",
+    "guideId": "nest-lifecycle"
+  },
+  {
+    "id": "nest-lifecycle-order",
+    "topic": "NestJS",
+    "question": "Which order is correct for a request in Nest?",
+    "options": [
+      "Guard → Pipe → Handler",
+      "Pipe → Guard → Handler",
+      "Handler → Guard → Pipe",
+      "Guard → Handler → Pipe"
+    ],
+    "answer": 0,
+    "explanation": "Guards decide first whether the request may continue; then pipes validate and transform the data; then the handler runs.",
+    "guideId": "nest-lifecycle"
+  },
+  {
+    "id": "nest-auth-guard-not-middleware",
+    "topic": "NestJS",
+    "question": "Why does authentication go in a guard instead of a middleware in Nest?",
+    "options": [
+      "Middleware cannot read request headers",
+      "Middleware cannot respond with a 401",
+      "Guards always run faster than middleware",
+      "A guard knows which handler will run"
+    ],
+    "answer": 3,
+    "explanation": "Middleware runs before Nest picks the handler, so it cannot read the handler's decorators, like one that marks a route as public. A guard receives that context.",
+    "guideId": "nest-where-validation"
+  },
+  {
+    "id": "nest-business-rule-place",
+    "topic": "NestJS",
+    "question": "Where should the rule 'a paid order cannot be cancelled' go?",
+    "options": [
+      "In a pipe",
+      "In a guard",
+      "In the service",
+      "In the DTO class"
+    ],
+    "answer": 2,
+    "explanation": "It is a business rule: it needs the current state of the order, which the service can load from the database. Pipes and DTOs only see the data received.",
+    "guideId": "nest-where-validation"
+  },
+  {
+    "id": "nest-guard-true",
+    "topic": "NestJS",
+    "question": "What happens when a guard's canActivate() returns true?",
+    "options": [
+      "The request continues to the next step",
+      "The response is sent to the client right away",
+      "The handler is skipped",
+      "The request is retried once"
+    ],
+    "answer": 0,
+    "explanation": "true lets the request continue. To stop it, the guard returns false or throws an exception like UnauthorizedException (401).",
+    "guideId": "nest-guards"
+  },
+  {
+    "id": "nest-guard-userid-source",
+    "topic": "NestJS",
+    "question": "Why should the controller take the userId from the verified token instead of the body?",
+    "options": [
+      "The body is parsed after the handler runs",
+      "A client could send another user's id",
+      "Reading the token is faster than the body",
+      "The body cannot contain numeric ids"
+    ],
+    "answer": 1,
+    "explanation": "The body is controlled by the client. The token's signature was checked by the guard, so its sub claim is a trusted user id.",
+    "guideId": "nest-guards"
+  },
+  {
+    "id": "nest-guard-expired",
+    "topic": "NestJS",
+    "question": "verifyAsync() throws because the JWT expired. What should the guard respond?",
+    "options": [
+      "400 Bad Request",
+      "401 Unauthorized",
+      "403 Forbidden",
+      "419 Session Expired"
+    ],
+    "answer": 1,
+    "explanation": "An expired token means there is no valid authentication, so it is 401. 403 is for an authenticated user without permission. 419 is not a standard HTTP code.",
+    "guideId": "nest-guards"
+  },
+  {
+    "id": "nest-public-setmetadata",
+    "topic": "NestJS",
+    "question": "What does SetMetadata(IS_PUBLIC_KEY, true) do inside a @Public() decorator?",
+    "options": [
+      "Attaches data to the method that a guard can read",
+      "Disables every guard of the app for all of its routes",
+      "Registers the route without any middleware",
+      "Makes the handler run before the guards"
+    ],
+    "answer": 0,
+    "explanation": "SetMetadata only stores a value on the method or class. The guard reads it with Reflector and decides to let the request through.",
+    "guideId": "nest-public-metadata"
+  },
+  {
+    "id": "nest-public-default-protected",
+    "topic": "NestJS",
+    "question": "Why protect every route with a global guard and mark the exceptions as public?",
+    "options": [
+      "Global guards run faster than guards set on controllers",
+      "A new route stays protected if you forget a decorator",
+      "Public routes cannot be tested in any other way",
+      "It removes the need for a login endpoint"
+    ],
+    "answer": 1,
+    "explanation": "Secure by default: forgetting @Public() only makes a route private by mistake, which is easy to notice. Forgetting @UseGuards() would expose it.",
+    "guideId": "nest-public-metadata"
+  },
+  {
+    "id": "nest-public-getallandoverride",
+    "topic": "NestJS",
+    "question": "What does reflector.getAllAndOverride(key, [context.getHandler(), context.getClass()]) return?",
+    "options": [
+      "The value on the method, or else the one on the controller",
+      "The values from both, merged into an array",
+      "Only the value on the controller",
+      "The value on the controller, or else the one on the method"
+    ],
+    "answer": 0,
+    "explanation": "It returns the first value found, in the order of the list: the method first, then the class. That way a single method can be public, or the whole controller.",
+    "guideId": "nest-public-metadata"
+  },
+  {
+    "id": "nest-interceptor-map",
+    "topic": "NestJS",
+    "question": "With this interceptor, the handler returns { id: 1 }. What does the client receive?",
+    "options": [
+      "{ id: 1 }",
+      "{ data: { id: 1 } }",
+      "{ data: 1 }",
+      "{ body: { id: 1 } }"
+    ],
+    "answer": 1,
+    "explanation": "map receives what the handler returned and replaces it with a new value: the whole object goes inside data.",
+    "guideId": "nest-interceptors",
+    "code": {
+      "language": "typescript",
+      "lines": [
+        "return next.handle().pipe(",
+        "  map(body => ({ data: body })),",
+        ");"
+      ]
+    }
+  },
+  {
+    "id": "nest-interceptor-finalize",
+    "topic": "NestJS",
+    "question": "Which RxJS operator runs when the handler finishes, whether it succeeded or failed?",
+    "options": [
+      "map",
+      "tap",
+      "finalize",
+      "catchError"
+    ],
+    "answer": 2,
+    "explanation": "finalize runs at the end in both cases, which is why it fits measuring durations. map transforms the response and tap reads it without changing it.",
+    "guideId": "nest-interceptors"
+  },
+  {
+    "id": "nest-interceptor-pattern",
+    "topic": "NestJS",
+    "question": "Which design pattern does a Nest interceptor follow?",
+    "options": [
+      "Adapter",
+      "Observer",
+      "Chain of Responsibility",
+      "Decorator"
+    ],
+    "answer": 3,
+    "explanation": "It wraps the handler with the same contract and adds behavior before and after it, without changing it. That is the Decorator pattern.",
+    "guideId": "nest-interceptors"
+  },
+  {
+    "id": "nest-filter-benefit",
+    "topic": "NestJS",
+    "question": "What is the main benefit of throwing domain errors and mapping them in an exception filter?",
+    "options": [
+      "Domain errors are faster to throw",
+      "Nest can only catch domain errors",
+      "Filters hide every error from the application logs",
+      "The service does not need to know about HTTP"
+    ],
+    "answer": 3,
+    "explanation": "The service throws OrderAlreadyPaidError and the filter decides it is a 409. The same rule still makes sense when it runs from a worker, which does not use HTTP.",
+    "guideId": "nest-exception-filters"
+  },
+  {
+    "id": "nest-filter-global",
+    "topic": "NestJS",
+    "question": "How do you apply an exception filter to the whole app from a module?",
+    "options": [
+      "{ provide: APP_INTERCEPTOR, useClass: MyFilter }",
+      "@Catch() on the AppModule class",
+      "{ provide: APP_FILTER, useClass: MyFilter }",
+      "exports: [MyFilter] in every module"
+    ],
+    "answer": 2,
+    "explanation": "APP_FILTER registers the filter globally and lets it receive dependencies by injection. APP_GUARD is the equivalent token for guards.",
+    "guideId": "nest-exception-filters"
+  },
+  {
+    "id": "nest-unit-mock-repo",
+    "topic": "NestJS",
+    "question": "In a Nest unit test, how do you replace the real repository with a mock?",
+    "options": [
+      "Provide the same token with useValue: mock",
+      "Remove the repository from the module",
+      "Import a test version of AppModule",
+      "Start the whole app against a test database"
+    ],
+    "answer": 0,
+    "explanation": "The service asks for the token, so the test module registers that token with the mock. The service receives it without any change in its code.",
+    "guideId": "nest-unit-tests"
+  },
+  {
+    "id": "nest-unit-compile",
+    "topic": "NestJS",
+    "question": "What does .compile() do on Test.createTestingModule(...)?",
+    "options": [
+      "Builds the TypeScript files of the project into JavaScript",
+      "Creates the instances and resolves their dependencies",
+      "Starts an HTTP server on a free port",
+      "Runs every test in the file"
+    ],
+    "answer": 1,
+    "explanation": "compile() does what Nest does at startup: it reads the providers, creates the instances and injects them. Then moduleRef.get() returns one of them.",
+    "guideId": "nest-unit-tests"
+  },
+  {
+    "id": "nest-e2e-main-ts",
+    "topic": "NestJS",
+    "question": "Why can a ValidationPipe registered only in main.ts be missing in an e2e test?",
+    "options": [
+      "e2e tests disable every pipe",
+      "Supertest removes the global pipes",
+      "The test does not run main.ts",
+      "Pipes only run in production builds"
+    ],
+    "answer": 2,
+    "explanation": "The test builds the app from AppModule, not from main.ts. Registering the pipe as a provider with APP_PIPE makes it apply in both places.",
+    "guideId": "nest-e2e"
+  },
+  {
+    "id": "nest-e2e-vs-unit",
+    "topic": "NestJS",
+    "question": "What does an e2e test check that a unit test of the service does not?",
+    "options": [
+      "That guards, pipes and filters are wired correctly",
+      "That each business rule of the service returns the right value",
+      "That the code compiles without type errors",
+      "That each function runs in under 100 ms"
+    ],
+    "answer": 0,
+    "explanation": "A unit test calls the service directly. An e2e test sends real HTTP requests, so it shows, for example, a 401 from the guard or a 400 from the pipe.",
+    "guideId": "nest-e2e"
+  },
+  {
+    "id": "nest-e2e-global-pieces",
+    "topic": "NestJS",
+    "question": "How should global pieces be registered so e2e tests use them too?",
+    "options": [
+      "With app.useGlobalPipes() in main.ts",
+      "As module providers with tokens like APP_PIPE",
+      "Inside each test file, before every request",
+      "With environment variables read when the app starts"
+    ],
+    "answer": 1,
+    "explanation": "Providers with these tokens live in a module, so any app built from AppModule gets them, including the one in the test.",
+    "guideId": "nest-e2e"
+  },
+  {
+    "id": "aws-two-zones",
+    "topic": "AWS",
+    "question": "Why run an app in two availability zones?",
+    "options": [
+      "To pay less for data transfer",
+      "So one data center failure does not take it down",
+      "To use two separate AWS accounts",
+      "Because IAM policies require at least two different zones"
+    ],
+    "answer": 1,
+    "explanation": "Availability zones are separate data centers inside a region. If one fails, the copy in the other zone keeps serving requests.",
+    "guideId": "aws-regions-iam"
+  },
+  {
+    "id": "aws-iam-role",
+    "topic": "AWS",
+    "question": "What is an IAM role mainly used for?",
+    "options": [
+      "Giving a service temporary permissions without stored keys",
+      "Grouping the users by department to split the monthly bill",
+      "Storing encrypted passwords for a database",
+      "Choosing which region a service runs in"
+    ],
+    "answer": 0,
+    "explanation": "A role is a set of policies assigned to a service like a Lambda. AWS gives it temporary credentials, so there are no long-lived access keys in the code.",
+    "guideId": "aws-regions-iam"
+  },
+  {
+    "id": "aws-policy-read",
+    "topic": "AWS",
+    "question": "What does this IAM policy statement allow?",
+    "options": [
+      "Reading and writing files in the invoices bucket",
+      "Deleting the invoices bucket",
+      "Listing all the buckets in the account",
+      "Reading files in the invoices bucket"
+    ],
+    "answer": 3,
+    "explanation": "s3:GetObject only reads objects, and the resource is limited to the files inside invoices. Writing would need s3:PutObject.",
+    "guideId": "aws-regions-iam",
+    "code": {
+      "language": "json",
+      "lines": [
+        "{",
+        "  \"Effect\": \"Allow\",",
+        "  \"Action\": \"s3:GetObject\",",
+        "  \"Resource\": \"arn:aws:s3:::invoices/*\"",
+        "}"
+      ]
+    }
+  },
+  {
+    "id": "aws-steady-api",
+    "topic": "AWS",
+    "question": "An API gets steady traffic all day. Which option usually fits best?",
+    "options": [
+      "Lambda, because it scales down to zero",
+      "Containers on ECS with Fargate",
+      "A single EC2 machine managed by hand",
+      "API Gateway alone, with no compute"
+    ],
+    "answer": 1,
+    "explanation": "With steady traffic, containers avoid cold starts and the cost per execution of Lambda, and Fargate saves you from managing the machines.",
+    "guideId": "aws-compute"
+  },
+  {
+    "id": "aws-fargate",
+    "topic": "AWS",
+    "question": "What does Fargate add to ECS?",
+    "options": [
+      "It turns the containers into Lambda functions",
+      "It adds a managed Kubernetes cluster on top of ECS clusters",
+      "It replaces Docker images with VM images",
+      "AWS runs and maintains the machines for the containers"
+    ],
+    "answer": 3,
+    "explanation": "Without Fargate, ECS runs containers on EC2 machines you manage. With Fargate, AWS handles the machines and you pay for each container's CPU and memory.",
+    "guideId": "aws-compute"
+  },
+  {
+    "id": "aws-lambda-downside",
+    "topic": "AWS",
+    "question": "What is a downside of Lambda for an API with constant traffic?",
+    "options": [
+      "It cannot receive HTTP requests",
+      "It needs a Kubernetes cluster to run its functions",
+      "Cold starts and paying for every execution",
+      "It only supports Python code"
+    ],
+    "answer": 2,
+    "explanation": "Lambda shines with occasional traffic. With constant traffic, cold starts add latency and paying per execution usually costs more than a container.",
+    "guideId": "aws-compute"
+  },
+  {
+    "id": "aws-presigned-url",
+    "topic": "AWS",
+    "question": "Why use a presigned URL for users to upload large files to S3?",
+    "options": [
+      "The file goes straight to S3 without loading the API",
+      "S3 rejects any file that is sent through a backend API",
+      "It compresses the file before the upload",
+      "It makes the file public forever"
+    ],
+    "answer": 0,
+    "explanation": "The API only creates a temporary signed link. The browser uploads to S3 with it, so the file does not use the API's memory or bandwidth.",
+    "guideId": "aws-data"
+  },
+  {
+    "id": "aws-rds-multiaz",
+    "topic": "AWS",
+    "question": "What does Multi-AZ give you in RDS?",
+    "options": [
+      "A standby copy in another zone for failover",
+      "Faster queries by splitting tables across zones",
+      "Automatic translation between SQL dialects",
+      "A cache layer in front of the database"
+    ],
+    "answer": 0,
+    "explanation": "Multi-AZ keeps a standby copy of the database in another availability zone. It is about availability, not about query speed.",
+    "guideId": "aws-data"
+  },
+  {
+    "id": "aws-managed-relational",
+    "topic": "AWS",
+    "question": "Which AWS service is a managed relational database like PostgreSQL?",
+    "options": [
+      "DynamoDB",
+      "S3",
+      "SQS",
+      "RDS"
+    ],
+    "answer": 3,
+    "explanation": "RDS runs PostgreSQL or MySQL and handles backups and updates. DynamoDB is a key-value database, S3 stores files and SQS is a queue.",
+    "guideId": "aws-data"
+  },
+  {
+    "id": "aws-sqs-worker-crash",
+    "topic": "AWS",
+    "question": "A worker reads an SQS message and crashes before deleting it. What happens?",
+    "options": [
+      "The message is lost",
+      "It appears again after the visibility timeout",
+      "SQS deletes it anyway after the first read attempt",
+      "It goes straight to the dead-letter queue"
+    ],
+    "answer": 1,
+    "explanation": "Reading a message only hides it for a while. Since the worker never deleted it, it becomes visible again and another worker retries it.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-sqs-timeout-too-short",
+    "topic": "AWS",
+    "question": "Processing a message takes 60 s, but the visibility timeout is 30 s. What can happen?",
+    "options": [
+      "SQS extends the timeout on its own until the work ends",
+      "The message goes to the DLQ right away",
+      "Another worker processes the same message",
+      "The worker is stopped after 30 s"
+    ],
+    "answer": 2,
+    "explanation": "After 30 s the message becomes visible again while the first worker is still busy, so it is processed twice. The timeout must be longer than the processing time.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-sqs-dlq",
+    "topic": "AWS",
+    "question": "What is a dead-letter queue for?",
+    "options": [
+      "Holding messages that failed too many times",
+      "Holding messages to be sent later",
+      "Holding messages already processed",
+      "Holding messages sent to subscribers that do not exist"
+    ],
+    "answer": 0,
+    "explanation": "After a set number of failed attempts, the message moves to the DLQ so it is not retried forever, and someone can review it.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-fan-out",
+    "topic": "AWS",
+    "question": "An 'order created' event must reach both the email and the billing services. Common AWS setup?",
+    "options": [
+      "One SQS queue shared by both workers",
+      "An SNS topic with one SQS queue per consumer",
+      "A FIFO queue with two message groups",
+      "CloudWatch alarms that trigger both workers at once"
+    ],
+    "answer": 1,
+    "explanation": "In a shared queue each message goes to only one worker. With fan-out, SNS copies the event to one queue per consumer, and each one retries on its own.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-sqs-fifo",
+    "topic": "AWS",
+    "question": "Compared with a standard SQS queue, what does a FIFO queue give you?",
+    "options": [
+      "Unlimited messages per second",
+      "Copies of each message for every subscriber of the queue",
+      "Order and no duplicates, with lower throughput",
+      "Automatic retries without needing a DLQ"
+    ],
+    "answer": 2,
+    "explanation": "A standard queue can repeat or reorder messages, so workers must be idempotent. FIFO keeps the order and removes duplicates, but accepts fewer messages per second.",
+    "guideId": "aws-messaging"
+  },
+  {
+    "id": "aws-db-password",
+    "topic": "AWS",
+    "question": "Where should an app on AWS keep the database password?",
+    "options": [
+      "In an environment file inside the repository",
+      "In Secrets Manager, read with its IAM role",
+      "In CloudWatch Logs, encrypted",
+      "Inside the Docker image"
+    ],
+    "answer": 1,
+    "explanation": "Secrets Manager stores it encrypted, controls access through IAM, logs each read and can rotate it. It never ends up in the code, the image or the logs.",
+    "guideId": "aws-operations"
+  },
+  {
+    "id": "aws-cloudwatch-alarm",
+    "topic": "AWS",
+    "question": "What is a CloudWatch alarm?",
+    "options": [
+      "A log line marked as an error",
+      "A scheduled job that restarts the services that fail",
+      "A rule that alerts when a metric crosses a limit",
+      "A firewall rule for API Gateway"
+    ],
+    "answer": 2,
+    "explanation": "For example, 'more than 10 5xx errors in 5 minutes'. The alarm watches a metric and notifies, for instance through SNS, when the limit is crossed.",
+    "guideId": "aws-operations"
+  },
+  {
+    "id": "aws-api-gateway",
+    "topic": "AWS",
+    "question": "What does API Gateway add in front of a Lambda?",
+    "options": [
+      "A database connection pool",
+      "A queue that retries failed messages",
+      "A container runtime that the function needs to run",
+      "An HTTP entry point with auth and request limits"
+    ],
+    "answer": 3,
+    "explanation": "API Gateway receives the HTTP requests, applies authentication and throttling, and forwards them to the Lambda or another service.",
+    "guideId": "aws-operations"
+  },
+  {
+    "id": "db-es-inverted-index",
+    "topic": "Databases",
+    "question": "Why is Elasticsearch fast at finding documents by their words?",
+    "options": [
+      "It keeps every document sorted by id",
+      "It loads all documents into memory at startup",
+      "It uses an inverted index: word → documents",
+      "It runs each query on many threads at once"
+    ],
+    "answer": 2,
+    "explanation": "For each word it already has the list of documents that contain it, like a book index, so a search does not scan every document.",
+    "guideId": "db-elasticsearch"
+  },
+  {
+    "id": "db-es-near-real-time",
+    "topic": "Databases",
+    "question": "A product is created and searched for half a second later, but it does not show up. Why?",
+    "options": [
+      "New documents show up in search after about a second",
+      "Elasticsearch only indexes documents at night",
+      "The whole index must be rebuilt by hand before searching",
+      "Search results are cached for one minute"
+    ],
+    "answer": 0,
+    "explanation": "Elasticsearch is near real-time: a new document becomes searchable after a short refresh, about one second by default.",
+    "guideId": "db-elasticsearch"
+  },
+  {
+    "id": "db-es-not-main-db",
+    "topic": "Databases",
+    "question": "Why is Elasticsearch usually not the main database of an app?",
+    "options": [
+      "It cannot store JSON documents",
+      "It does not accept queries over HTTP",
+      "It only works with log data, not with business data",
+      "It is near real-time and is fed from the main DB"
+    ],
+    "answer": 3,
+    "explanation": "The source of truth stays in a database like PostgreSQL; Elasticsearch gets a copy for search. If the index is lost, it is rebuilt from that database.",
+    "guideId": "db-elasticsearch"
+  },
+  {
+    "id": "db-es-term-vs-match",
+    "topic": "Databases",
+    "question": "To find documents with the exact category 'shoes', which query fits best?",
+    "options": [
+      "match",
+      "must_not",
+      "term",
+      "aggs"
+    ],
+    "answer": 2,
+    "explanation": "term looks for an exact value, like a category or a status. match is for free text: it splits words and computes relevance.",
+    "guideId": "db-elasticsearch-queries"
+  },
+  {
+    "id": "db-es-filter-vs-must",
+    "topic": "Databases",
+    "question": "Why put exact-value conditions in a bool filter instead of must?",
+    "options": [
+      "filter skips relevance scoring, so it is faster",
+      "filter also matches misspelled words",
+      "must cannot hold more than one condition at a time",
+      "filter sorts the results by relevance"
+    ],
+    "answer": 0,
+    "explanation": "Both must match, but must adds to the relevance score. For yes/no conditions like a category or a price range, filter is enough and cheaper.",
+    "guideId": "db-elasticsearch-queries"
+  },
+  {
+    "id": "db-es-aggs-sql",
+    "topic": "Databases",
+    "question": "Which SQL feature are Elasticsearch aggregations most similar to?",
+    "options": [
+      "JOIN",
+      "GROUP BY",
+      "ORDER BY",
+      "LIMIT"
+    ],
+    "answer": 1,
+    "explanation": "Aggregations group documents and compute something per group, like a count per category, just like GROUP BY with COUNT.",
+    "guideId": "db-elasticsearch-aggregations"
+  },
+  {
+    "id": "db-es-size-zero",
+    "topic": "Databases",
+    "question": "Why set size: 0 in a query that only needs an aggregation?",
+    "options": [
+      "To limit each bucket to zero items",
+      "To return only the aggregation, with no documents",
+      "To turn off relevance scoring inside the aggregation",
+      "To make the terms aggregation exact"
+    ],
+    "answer": 1,
+    "explanation": "size controls how many documents come back in the response. With 0, only the aggregation result is returned, without unused documents.",
+    "guideId": "db-elasticsearch-aggregations"
+  },
+  {
+    "id": "db-es-kibana",
+    "topic": "Databases",
+    "question": "What is Kibana?",
+    "options": [
+      "A library that sends the logs from a Node app",
+      "The query language of Elasticsearch",
+      "The web UI to search and chart the data",
+      "A plugin that backs up the indexes"
+    ],
+    "answer": 2,
+    "explanation": "Kibana shows Elasticsearch data in tables and charts, and its Dev Tools console accepts the same JSON queries as the code. The query language is the Query DSL.",
+    "guideId": "db-elasticsearch-aggregations"
   }
 ]
